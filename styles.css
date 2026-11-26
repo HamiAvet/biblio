@@ -1,0 +1,472 @@
+/* =====================================================================
+   Bibliothèque CP – feuille de style
+   Structure des pages : #application > #bandeau, #etapes, #contenu
+   ===================================================================== */
+
+/* ---------- Couleurs et tailles communes (variables CSS) ---------- */
+:root {
+	--bleu: #1f63c9;            /* emprunter (le livre bleu)              */
+	--rouge: #b5174b;           /* rendre (le livre rouge)                */
+	--orange: #f77f00;
+	--vert: #2a9d8f;
+	--erreur: #c62828;
+	--texte: #1b2a41;
+	--gris: #8a94a6;
+	--fond: #f4f7fb;            /* fond de la page                        */
+	--blanc: #ffffff;
+	--accent: var(--bleu);      /* couleur du parcours en cours           */
+	--accent-clair: #e8f0fc;
+	--largeur: 1050px;          /* largeur de l'application (le bandeau)  */
+	--rayon: 12px;              /* arrondi des cadres                     */
+	--ombre: 0 4px 14px rgba(27, 42, 65, 0.12);
+	--police: Verdana, Arial, sans-serif;
+}
+
+/* Parcours « Rendre » : tout passe en rouge (classe ajoutée par script.js) */
+body.mode-rendre {
+	--accent: var(--rouge);
+	--accent-clair: #fbe9ef;
+}
+
+*, *::before, *::after {
+	box-sizing: border-box;
+}
+
+/* ---------- La page ---------- */
+body {
+	margin: 0;
+	padding: 20px 10px 40px;
+	min-height: 100vh;
+	background: var(--fond);
+	font: 15px/1.4 var(--police);
+	color: var(--texte);
+}
+
+/* CENTRAGE de toute l'application */
+#application {
+	width: 100%;
+	max-width: var(--largeur);
+	margin: 0 auto;
+}
+
+/* ---------- Le bandeau ---------- */
+#bandeau {
+	position: relative;
+	aspect-ratio: 1050 / 94;                       /* proportions de l'image */
+	background: url('images/bandeau.png') left center / cover no-repeat;
+	border-radius: var(--rayon) var(--rayon) 0 0;
+	color: var(--blanc);
+}
+#bandeau .date {
+	position: absolute;
+	top: 6px;
+	right: 12px;
+	margin: 0;
+	font-size: 11px;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+#bandeau .accueil {
+	position: absolute;
+	right: 10px;
+	bottom: 8px;
+	border-radius: 50%;
+}
+#bandeau .accueil img {
+	display: block;
+	width: 42px;
+	height: auto;
+	transition: transform 0.2s;
+}
+#bandeau .accueil:hover img,
+#bandeau .accueil:focus-visible img {
+	transform: scale(1.15) rotate(-8deg);
+}
+
+/* ---------- Le fil d'étapes (créé par script.js) ---------- */
+#etapes {
+	background: var(--blanc);
+	border-bottom: 1px solid #e3e9f2;
+}
+#etapes:empty {
+	display: none;
+}
+#etapes ol {
+	display: flex;
+	justify-content: center;
+	gap: 8px;
+	margin: 0;
+	padding: 12px;
+	list-style: none;
+}
+#etapes li {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 14px;
+	border-radius: 999px;
+	background: #eef2f7;
+	color: var(--gris);
+	font-size: 13px;
+	font-weight: bold;
+}
+#etapes li + li::before {            /* petite flèche entre deux étapes */
+	content: '›';
+	margin: 0 6px 0 -14px;
+	color: var(--gris);
+	font-size: 20px;
+}
+#etapes li.faite {
+	background: var(--accent-clair);
+	color: var(--accent);
+}
+#etapes li.actuelle {
+	background: var(--accent);
+	color: var(--blanc);
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+#etapes .icone {
+	font-size: 18px;
+}
+
+/* ---------- La zone de contenu ---------- */
+#contenu {
+	padding: 22px;
+	background: var(--blanc);
+	border-radius: 0 0 var(--rayon) var(--rayon);
+	box-shadow: var(--ombre);
+	text-align: center;
+}
+
+/* ---------- Accueil : les deux gros livres ---------- */
+.accueil-choix {
+	display: flex;
+	justify-content: space-around;
+	flex-wrap: wrap;
+	gap: 20px;
+	padding: 10px 0;
+}
+.bouton-livre {
+	display: block;
+	padding: 16px 30px;
+	border-radius: 20px;
+	transition: transform 0.25s, background-color 0.25s, opacity 0.25s;
+}
+.bouton-livre img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+.bouton-livre.emprunter:hover,
+.bouton-livre.emprunter:focus-visible {
+	background: #e8f0fc;
+	transform: translateY(-6px) rotate(-2deg);
+}
+.bouton-livre.rendre:hover,
+.bouton-livre.rendre:focus-visible {
+	background: #fbe9ef;
+	transform: translateY(-6px) rotate(2deg);
+}
+
+/* ---------- La grille des élèves et des livres ---------- */
+.grille {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+.grille .ligne {
+	display: grid;
+	grid-template-columns: repeat(var(--colonnes, 7), minmax(0, 1fr));   /* --colonnes vient de PHP ; minmax évite les débordements */
+	gap: 10px;
+}
+.case {
+	display: flex;
+	border: 2px solid #e3e9f2;
+	border-radius: var(--rayon);
+	background: var(--blanc);
+	transition: transform 0.2s, border-color 0.2s, background-color 0.2s, opacity 0.25s, filter 0.25s;
+}
+.case a {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;       /* un nom trop long passe à la ligne */
+}
+.case:hover,
+.case:focus-within {
+	border-color: var(--accent);
+	background: var(--accent-clair);
+	transform: translateY(-4px);
+}
+.case-vide,
+.case-vide:hover {
+	border-style: dashed;
+	background: transparent;
+	transform: none;
+}
+
+/* Liens des cases */
+a.lien1,
+a.lien2 {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	height: 100%;
+	padding: 8px 4px;
+	border-radius: var(--rayon);
+	color: var(--accent);
+	font-weight: bold;
+	text-decoration: none;
+}
+a.lien1 {
+	font-size: 12px;
+}
+a.lien1 img {
+	max-width: 100%;
+	height: auto;
+}
+a.lien2 {                       /* pas d'image : le nom est écrit en grand */
+	min-height: 90px;
+	font-size: 20px;
+}
+a:focus-visible {
+	outline: 3px solid var(--accent);
+	outline-offset: 3px;
+}
+
+/* Effets ajoutés quand JavaScript est actif */
+html.js .grille .case:not(.case-vide) {
+	animation: apparition 0.4s ease-out backwards;
+	animation-delay: calc(var(--i, 0) * 25ms);   /* --i est fixé par script.js */
+}
+html.js .accueil-choix .bouton-livre {
+	animation: apparition 0.5s ease-out backwards;
+}
+html.js .accueil-choix .bouton-livre.rendre {
+	animation-delay: 0.12s;
+}
+@keyframes apparition {
+	from { opacity: 0; transform: translateY(12px) scale(0.96); }
+	to   { opacity: 1; transform: none; }
+}
+
+/* Après un clic : la case choisie grossit, les autres s'effacent */
+.choix-fait .case:not(.choisie),
+.choix-fait .bouton-livre:not(.choisie) {
+	opacity: 0.3;
+	filter: grayscale(1);
+}
+.case.choisie,
+.bouton-livre.choisie {
+	transform: scale(1.08);
+	border-color: var(--accent);
+	background: var(--accent-clair);
+}
+
+/* Aucun résultat */
+.vide {
+	padding: 20px;
+}
+
+/* ---------- Confirmation (emprunt1.php, retour2.php) ---------- */
+.confirmation {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 18px 30px;
+	padding: 24px 16px 30px;
+	border-radius: var(--rayon);
+	background: var(--accent-clair);
+	color: var(--accent);
+	overflow: hidden;
+}
+.confirmation .vignette {
+	margin: 0;
+	text-align: center;
+	font-weight: bold;
+}
+.confirmation .vignette img {
+	display: block;
+	max-height: 130px;
+	width: auto;
+	margin: 0 auto 6px;
+}
+.confirmation .action {
+	margin: 0;
+	font-size: 20px;
+	font-weight: bold;
+}
+.confirmation .date-retour {
+	flex-basis: 100%;
+	margin: 0;
+	font-size: 16px;
+}
+html.js .confirmation {
+	animation: apparition 0.5s ease-out backwards;
+}
+
+/* Coche animée (retour) */
+.coche {
+	position: absolute;
+	top: 12px;
+	left: 16px;
+	display: grid;
+	place-items: center;
+	width: 46px;
+	height: 46px;
+	border-radius: 50%;
+	background: var(--vert);
+	color: var(--blanc);
+	font-size: 28px;
+	font-weight: bold;
+	animation: pop 0.5s 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes pop {
+	from { transform: scale(0); }
+	to   { transform: scale(1); }
+}
+
+/* Confettis (emprunt) */
+.confettis {
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	overflow: hidden;
+	z-index: 10;
+}
+.confettis span {
+	position: absolute;
+	top: -20px;
+	width: 10px;
+	height: 14px;
+	border-radius: 2px;
+	animation-name: chute;
+	animation-timing-function: linear;
+	animation-fill-mode: forwards;
+}
+@keyframes chute {
+	to { transform: translateY(110vh) rotate(var(--rotation, 360deg)); opacity: 0.8; }
+}
+
+/* Barre de retour automatique à l'accueil */
+.compte-a-rebours {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 100%;
+	height: 6px;
+	background: var(--accent);
+	opacity: 0.5;
+	transform-origin: left;
+	animation: compte var(--duree, 10s) linear forwards;
+	cursor: pointer;
+}
+.compte-a-rebours.arretee {
+	animation-play-state: paused;
+	opacity: 0.2;
+}
+@keyframes compte {
+	from { transform: scaleX(1); }
+	to   { transform: scaleX(0); }
+}
+
+/* ---------- Messages ---------- */
+.message {
+	margin: 10px auto;
+	max-width: 600px;
+	padding: 14px 18px;
+	border-radius: var(--rayon);
+	font-weight: bold;
+}
+.message.erreur {
+	background: #fdecea;
+	color: var(--erreur);
+	animation: secousse 0.5s;
+}
+@keyframes secousse {
+	0%, 100% { transform: translateX(0); }
+	20%, 60% { transform: translateX(-8px); }
+	40%, 80% { transform: translateX(8px); }
+}
+
+/* Anciennes classes de texte (toujours disponibles) */
+.texte_10_bleu  { font: 12px var(--police); color: var(--bleu); }
+.texte_12_bleu  { font: 16px var(--police); color: var(--bleu); }
+.texte_10_rouge { font: 12px var(--police); color: var(--erreur); }
+
+/* ---------- Page verif.php ---------- */
+#verification {
+	max-width: 700px;
+	margin: 0 auto;
+	padding: 24px 30px;
+	background: var(--blanc);
+	border-radius: var(--rayon);
+	box-shadow: var(--ombre);
+}
+#verification h1 {
+	margin-top: 0;
+	font-size: 22px;
+}
+.controles {
+	padding: 0;
+	list-style: none;
+}
+.controles li {
+	margin: 8px 0;
+	padding: 8px 12px 8px 40px;
+	border-radius: 8px;
+	position: relative;
+}
+.controles li::before {
+	position: absolute;
+	left: 12px;
+	font-weight: bold;
+}
+.controles li.ok     { background: #e6f5f2; }
+.controles li.ok::before     { content: '✔'; color: var(--vert); }
+.controles li.erreur { background: #fdecea; }
+.controles li.erreur::before { content: '✘'; color: var(--erreur); }
+.bilan {
+	padding: 12px 16px;
+	border-radius: 8px;
+	font-weight: bold;
+}
+.bilan.ok     { background: var(--vert); color: var(--blanc); }
+.bilan.ok a   { color: var(--blanc); }
+.bilan.erreur { background: var(--erreur); color: var(--blanc); }
+
+/* ---------- Petits écrans (tablette, téléphone) ---------- */
+@media (max-width: 700px) {
+	body {
+		padding: 0;
+	}
+	#bandeau,
+	#contenu {
+		border-radius: 0;
+	}
+	#bandeau {
+		aspect-ratio: auto;                        /* hauteur fixe : le bouton accueil reste visible */
+		height: 64px;
+	}
+	#contenu {
+		padding: 10px 6px;
+	}
+	.grille,
+	.grille .ligne {
+		gap: 5px;
+	}
+	a.lien1 { font-size: 9px; }
+	a.lien2 { font-size: 14px; min-height: 60px; }
+	#bandeau .accueil img { width: 30px; }
+	#etapes .texte { display: none; }   /* on ne garde que les icônes */
+}
+
+/* Pas d'animations pour ceux qui les ont désactivées dans leur système */
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}
