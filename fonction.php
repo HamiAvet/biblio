@@ -75,7 +75,7 @@ function h($texte)
  * Si l'image n'existe pas, on affiche l'image SANS_IMAGE.png du dossier */
 function chemin_image($dossier, $nom)
 {
-    $chemin = $dossier . '/' . strtolower((string) $nom) . '.png';
+    $chemin = $dossier . '/' . strtolower((string) $nom);
     if (empty($nom) || !file_exists(__DIR__ . '/' . $chemin)) {
         $chemin = $dossier . '/SANS_IMAGE.png';
     }
