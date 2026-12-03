@@ -1,23 +1,29 @@
 <?php
 /* RETOUR - étape 2 : liste les livres que l'élève $el n'a pas encore rendus */
-$SQL = "SELECT LIVRE.IdLIVRE, LIVRE.TitreLivre, LIVRE.ImageLivre
+$SQL = "SELECT LIVRE.IdLIVRE, LIVRE.TitreLivre, LIVRE.ImageLivre, EMPRUNT.DatePrevue
         FROM LIVRE
         INNER JOIN EMPRUNT ON LIVRE.IdLIVRE = EMPRUNT.IdLIVRE
         WHERE EMPRUNT.IdELEVE = ?
           AND EMPRUNT.DateRetour IS NULL
-        ORDER BY LIVRE.TitreLivre";
+        ORDER BY EMPRUNT.DatePrevue, LIVRE.TitreLivre";
 /* Requête préparée : la valeur de $el remplace le ? au moment de l'exécution */
 $Req = $bdd->prepare($SQL);
 $Req->execute([$el]);
 
-/* Création d'un tableau contenant, pour chaque livre, le lien vers l'enregistrement du retour */
+/* Création d'un tableau contenant, pour chaque livre, le lien vers l'enregistrement du retour
+ * Sous chaque livre : la date de retour prévue, en rouge si elle est dépassée */
+$aujourdhui = date('Y-m-d');
 $tableau = [];
 while ($val = $Req->fetch()) {
+    /* Les dates aaaa-mm-jj se comparent directement comme du texte */
+    $enRetard = $val['DatePrevue'] < $aujourdhui;
     $tableau[] = case_grille(
         "?id=2&el=" . $el . "&li=" . $val['IdLIVRE'],
         'livre',
         $val['ImageLivre'],
-        $val['TitreLivre']
+        $val['TitreLivre'],
+        ($enRetard ? 'En retard ! ' : '') . 'À rendre le ' . date_fr($val['DatePrevue']),
+        $enRetard ? 'en-retard' : ''
     );
 }
 

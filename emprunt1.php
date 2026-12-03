@@ -15,25 +15,37 @@ if (!$livre || $livre['CdETAT'] != 1) {
     return; // arrête cette page, index.php continue normalement
 }
 
-/* La clé primaire de EMPRUNT est (IdELEVE, IdLIVRE) : un élève a au plus UNE ligne par livre.
- * - s'il n'a jamais emprunté ce livre : on crée la ligne (INSERT) ;
- * - s'il l'a déjà emprunté et rendu : on réutilise sa ligne (UPDATE),
- *   sinon MySQL refuserait l'INSERT (doublon de clé primaire). */
-$Req = $bdd->prepare("SELECT COUNT(*) FROM EMPRUNT WHERE IdELEVE = ? AND IdLIVRE = ?");
-$Req->execute([$el, $li]);
-$dejaEmprunte = $Req->fetchColumn() > 0;
+/* Vérifie que l'élève n'a pas déjà MAX_EMPRUNTS livres en cours
+ * (la liste eleve1.php le cache déjà, mais quelqu'un peut taper l'adresse à la main) */
+$Req = $bdd->prepare("SELECT COUNT(*) FROM EMPRUNT WHERE IdELEVE = ? AND DateRetour IS NULL");
+$Req->execute([$el]);
+if ($Req->fetchColumn() >= MAX_EMPRUNTS) {
+    echo '<p class="message erreur">Cet élève a déjà ' . MAX_EMPRUNTS . ' livres : il doit en rendre un avant d\'en emprunter un autre.</p>';
+    return;
+}
+
+/* La clé primaire de EMPRUNT est (IdELEVE, IdLIVRE, DateDebut) :
+ * chaque emprunt est une NOUVELLE ligne, l'historique des emprunts précédents est conservé.
+ * Seul cas particulier : le même élève reprend le même livre le même jour
+ * (emprunté, rendu, puis repris). La clé existe déjà : on rouvre cette ligne
+ * au lieu d'en créer une autre, sinon MySQL refuserait l'INSERT (doublon de clé primaire). */
+$Req = $bdd->prepare("SELECT COUNT(*) FROM EMPRUNT WHERE IdELEVE = ? AND IdLIVRE = ? AND DateDebut = ?");
+$Req->execute([$el, $li, $aujourdhui]);
+$dejaAujourdhui = $Req->fetchColumn() > 0;
 
 /* Les deux mises à jour sont faites ensemble dans une transaction :
  * soit tout est enregistré, soit rien (pas de livre "emprunté" sans emprunt) */
 try {
     $bdd->beginTransaction();
 
-    if ($dejaEmprunte) {
+    if ($dejaAujourdhui) {
+        /* Même jour : on remet la ligne "en cours" */
         $Req = $bdd->prepare("UPDATE EMPRUNT
-                              SET DateDebut = ?, DatePrevue = ?, DateRetour = NULL
-                              WHERE IdELEVE = ? AND IdLIVRE = ?");
-        $Req->execute([$aujourdhui, $prevue, $el, $li]);
+                              SET DatePrevue = ?, DateRetour = NULL
+                              WHERE IdELEVE = ? AND IdLIVRE = ? AND DateDebut = ?");
+        $Req->execute([$prevue, $el, $li, $aujourdhui]);
     } else {
+        /* Cas normal : un nouvel emprunt = une nouvelle ligne */
         $Req = $bdd->prepare("INSERT INTO EMPRUNT (IdELEVE, IdLIVRE, DateDebut, DatePrevue, DateRetour)
                               VALUES (?, ?, ?, ?, NULL)");
         $Req->execute([$el, $li, $aujourdhui, $prevue]);

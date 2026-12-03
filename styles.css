@@ -82,6 +82,28 @@ body {
 	transform: scale(1.15) rotate(-8deg);
 }
 
+/* Bouton « étape précédente » (à gauche du bouton accueil) */
+#bandeau .precedent {
+	position: absolute;
+	right: 64px;
+	bottom: 8px;
+	display: grid;
+	place-items: center;
+	width: 42px;
+	height: 42px;
+	border-radius: 50%;
+	background: var(--blanc);
+	color: var(--accent);
+	font-size: 20px;
+	text-decoration: none;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+	transition: transform 0.2s;
+}
+#bandeau .precedent:hover,
+#bandeau .precedent:focus-visible {
+	transform: translateX(-4px) scale(1.1);
+}
+
 /* ---------- Le fil d'étapes (créé par script.js) ---------- */
 #etapes {
 	background: var(--blanc);
@@ -126,6 +148,16 @@ body {
 }
 #etapes .icone {
 	font-size: 18px;
+}
+#etapes li a {                         /* étape déjà faite : on peut y revenir */
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: inherit;
+	text-decoration: none;
+}
+#etapes li a:hover .texte {
+	text-decoration: underline;
 }
 
 /* ---------- La zone de contenu ---------- */
@@ -229,6 +261,31 @@ a.lien2 {                       /* pas d'image : le nom est écrit en grand */
 	min-height: 90px;
 	font-size: 20px;
 }
+/* Petite ligne sous le nom : date de retour prévue, livres déjà empruntés... */
+.case .detail {
+	font-size: 11px;
+	font-weight: normal;
+	color: var(--gris);
+}
+a.lien2 .detail { font-size: 12px; }
+
+/* Livre dont la date de retour prévue est dépassée : en rouge */
+.case:has(a.en-retard) {
+	border-color: var(--erreur);
+	background: #fdecea;
+}
+a.en-retard,
+a.en-retard .detail {
+	color: var(--erreur);
+	font-weight: bold;
+}
+html.js .case:has(a.en-retard) {
+	animation: apparition 0.4s ease-out backwards, clignote 1.2s ease-in-out 0.6s 3;
+}
+@keyframes clignote {
+	50% { box-shadow: 0 0 0 6px rgba(198, 40, 40, 0.25); }
+}
+
 a:focus-visible {
 	outline: 3px solid var(--accent);
 	outline-offset: 3px;
@@ -436,6 +493,280 @@ html.js .confirmation {
 .bilan.ok     { background: var(--vert); color: var(--blanc); }
 .bilan.ok a   { color: var(--blanc); }
 .bilan.erreur { background: var(--erreur); color: var(--blanc); }
+
+/* =====================================================================
+   ESPACE DE LA MAÎTRESSE (dossier maitresse, <body class="maitresse">)
+   ===================================================================== */
+body.maitresse {
+	--accent: #2a7d74;                 /* vert canard : on n'est pas dans la partie élève */
+	--accent-clair: #e3f2ef;
+}
+
+/* Barre sous le bandeau */
+#etapes.barre-maitresse {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 8px 22px;
+	background: var(--accent);
+	color: var(--blanc);
+	font-weight: bold;
+	font-size: 14px;
+}
+.barre-maitresse a {
+	color: var(--blanc);
+	text-decoration: none;
+	opacity: 0.85;
+}
+.barre-maitresse a:hover { opacity: 1; text-decoration: underline; }
+
+/* Lien discret vers l'espace maîtresse dans la partie élève */
+#bandeau .lien-maitresse {
+	position: absolute;
+	right: 12px;
+	top: 26px;
+	font-size: 11px;
+	color: var(--blanc);
+	opacity: 0.6;
+	text-decoration: none;
+}
+#bandeau .lien-maitresse:hover { opacity: 1; }
+
+.titre-page {
+	margin: 0 0 16px;
+	font-size: 22px;
+	color: var(--accent);
+}
+.consigne {
+	margin: 0 0 14px;
+	color: var(--gris);
+}
+
+/* Accueil : deux colonnes de cartes */
+.menu-maitresse {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 24px;
+	text-align: left;
+}
+.menu-maitresse h2 {
+	margin: 0 0 10px;
+	font-size: 15px;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--gris);
+}
+.carte {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin-bottom: 10px;
+	padding: 14px 16px;
+	border: 2px solid #e3e9f2;
+	border-left: 6px solid var(--accent);
+	border-radius: var(--rayon);
+	color: var(--texte);
+	font-weight: bold;
+	text-decoration: none;
+	transition: transform 0.2s, background-color 0.2s, border-color 0.2s;
+}
+.carte.ajout        { border-left-color: var(--vert); }
+.carte.suppression  { border-left-color: var(--erreur); }
+.carte .icone {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 40px;
+	height: 40px;
+	border-radius: 10px;
+	background: var(--accent-clair);
+	font-size: 20px;
+}
+.carte:hover,
+.carte:focus-visible {
+	background: var(--accent-clair);
+	transform: translateX(6px);
+}
+html.js .menu-maitresse .carte {
+	animation: apparition 0.4s ease-out backwards;
+}
+html.js .menu-maitresse .carte:nth-of-type(2) { animation-delay: 60ms; }
+html.js .menu-maitresse .carte:nth-of-type(3) { animation-delay: 120ms; }
+html.js .menu-maitresse .carte:nth-of-type(4) { animation-delay: 180ms; }
+
+/* Tableaux de consultation */
+.filtre {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 10px;
+}
+.filtre input {
+	flex: 1;
+	max-width: 360px;
+	padding: 8px 12px;
+	border: 2px solid #e3e9f2;
+	border-radius: 999px;
+	font: inherit;
+}
+.filtre input:focus { outline: none; border-color: var(--accent); }
+.filtre .compteur { color: var(--gris); font-size: 13px; }
+
+.tableau {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+.tableau th {
+	position: sticky;                  /* l'en-tête reste visible quand on fait défiler */
+	top: 0;
+	padding: 10px 8px;
+	background: var(--accent);
+	color: var(--blanc);
+	user-select: none;
+}
+html.js .tableau th { cursor: pointer; }
+html.js .tableau th::after { content: ' ↕'; opacity: 0.4; }
+.tableau th[aria-sort="ascending"]::after  { content: ' ▲'; opacity: 1; }
+.tableau th[aria-sort="descending"]::after { content: ' ▼'; opacity: 1; }
+.tableau td {
+	padding: 8px;
+	border-bottom: 1px solid #e3e9f2;
+}
+.tableau tbody tr:nth-child(even) { background: var(--fond); }
+.tableau tbody tr:hover           { background: var(--accent-clair); }
+.tableau tr.en-retard td          { color: var(--erreur); font-weight: bold; }
+html.js .tableau tbody tr {
+	animation: apparition 0.3s ease-out backwards;
+}
+
+.etiquette {
+	display: inline-block;
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: var(--accent-clair);
+	color: var(--accent);
+	font-size: 12px;
+	font-weight: bold;
+}
+.etiquette.etat-2 { background: #e8f0fc; color: var(--bleu); }
+.etiquette.etat-3 { background: #eceff3; color: var(--gris); }
+
+.legende {
+	margin-top: 12px;
+	font-size: 13px;
+	color: var(--gris);
+}
+.legende a { color: var(--accent); }
+.pastille {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	vertical-align: middle;
+}
+.pastille.en-retard { background: var(--erreur); }
+
+/* Photo + nom en tête d'une liste */
+.fiche {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	margin: 0 0 16px;
+	font-weight: bold;
+	color: var(--accent);
+}
+.fiche img {
+	max-height: 110px;
+	width: auto;
+}
+
+/* Formulaires d'ajout */
+.formulaire {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 20px 30px;
+	align-items: center;
+	max-width: 640px;
+	margin: 0 auto;
+	text-align: left;
+}
+.formulaire .champs {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 12px 14px;
+	align-items: center;
+}
+.formulaire label { font-weight: bold; }
+.formulaire input,
+.formulaire select {
+	width: 100%;
+	padding: 9px 12px;
+	border: 2px solid #e3e9f2;
+	border-radius: 8px;
+	font: inherit;
+	background: var(--blanc);
+}
+.formulaire input:focus,
+.formulaire select:focus { outline: none; border-color: var(--accent); }
+.formulaire input:user-invalid { border-color: var(--erreur); }   /* champ obligatoire oublié */
+.majuscules { text-transform: uppercase; }
+.formulaire .bouton { grid-column: 1 / -1; justify-self: center; }
+
+.apercu {
+	margin: 0;
+	text-align: center;
+	color: var(--gris);
+	font-size: 12px;
+}
+.apercu img {
+	display: block;
+	width: 110px;
+	height: 110px;
+	object-fit: contain;
+	padding: 6px;
+	border: 2px dashed #e3e9f2;
+	border-radius: var(--rayon);
+}
+.apercu img.change { animation: pop 0.3s ease-out; }
+
+/* Boutons */
+.bouton {
+	display: inline-block;
+	margin: 4px;
+	padding: 10px 22px;
+	border: none;
+	border-radius: 999px;
+	background: var(--accent);
+	color: var(--blanc);
+	font: bold 15px var(--police);
+	text-decoration: none;
+	cursor: pointer;
+	transition: transform 0.2s, filter 0.2s;
+}
+.bouton:hover            { transform: translateY(-2px); filter: brightness(1.1); }
+.bouton:disabled         { opacity: 0.6; cursor: wait; transform: none; }
+.bouton.secondaire       { background: var(--accent-clair); color: var(--accent); }
+
+/* Messages de réussite et d'information */
+.message.succes {
+	background: #e6f5f2;
+	color: var(--vert);
+	animation: pop 0.3s ease-out;
+}
+.message.info {
+	background: var(--accent-clair);
+	color: var(--accent);
+}
+
+@media (max-width: 700px) {
+	.menu-maitresse,
+	.formulaire { grid-template-columns: 1fr; }
+	.formulaire .champs { grid-template-columns: 1fr; }
+	.tableau { font-size: 12px; }
+	#etapes.barre-maitresse { padding: 8px 10px; }
+}
 
 /* ---------- Petits écrans (tablette, téléphone) ---------- */
 @media (max-width: 700px) {

@@ -22,16 +22,19 @@ const id = parseInt(params.get('id'), 10) || 0;   // même logique que (int) en 
 const el = parseInt(params.get('el'), 10) || 0;
 const li = parseInt(params.get('li'), 10) || 0;
 
-// Couleur du parcours : bleu pour emprunter, rouge pour rendre
-if (id === 1) document.body.classList.add('mode-emprunter');
-if (id === 2) document.body.classList.add('mode-rendre');
+// Sommes-nous dans l'espace de la maîtresse ? (classe posée par maitresse/index.php)
+const espaceMaitresse = document.body.classList.contains('maitresse');
+
+// Couleur du parcours élève : bleu pour emprunter, rouge pour rendre
+if (!espaceMaitresse && id === 1) document.body.classList.add('mode-emprunter');
+if (!espaceMaitresse && id === 2) document.body.classList.add('mode-rendre');
 
 /* ---------------------------------------------------------------------
    2. Fil d'étapes : Élève → Livre → C'est fait
    --------------------------------------------------------------------- */
 function afficherEtapes() {
   const nav = document.getElementById('etapes');
-  if (!nav || (id !== 1 && id !== 2)) return;
+  if (!nav || espaceMaitresse || (id !== 1 && id !== 2)) return;
 
   const etapeEnCours = el === 0 ? 1 : (li === 0 ? 2 : 3);
   const etapes = [
@@ -49,7 +52,14 @@ function afficherEtapes() {
       item.className = 'actuelle';
       item.setAttribute('aria-current', 'step');
     }
-    item.innerHTML = `<span class="icone" aria-hidden="true">${etape.icone}</span><span class="texte">${etape.texte}</span>`;
+    const contenu = `<span class="icone" aria-hidden="true">${etape.icone}</span><span class="texte">${etape.texte}</span>`;
+    // Étape déjà faite (1 ou 2) : elle devient un lien pour y revenir directement
+    const adresses = { 1: `?id=${id}`, 2: `?id=${id}&el=${el}` };
+    if (numero < etapeEnCours && adresses[numero]) {
+      item.innerHTML = `<a href="${adresses[numero]}" title="Revenir à cette étape">${contenu}</a>`;
+    } else {
+      item.innerHTML = contenu;
+    }
     liste.appendChild(item);
   });
   nav.appendChild(liste);
@@ -78,6 +88,11 @@ function gererClics() {
 
       evenement.preventDefault();
       if (pageEnCours) return;           // deuxième clic ignoré
+
+      // Grille de suppression (maîtresse) : on demande confirmation avant d'ouvrir le lien
+      const question = lien.closest('[data-confirmer]')?.dataset.confirmer;
+      if (question && !confirm(`${lien.textContent.trim()}\n\n${question}`)) return;
+
       pageEnCours = true;
 
       const laCase = lien.closest('.case, .bouton-livre');
@@ -167,6 +182,96 @@ function gererConfirmation() {
 }
 
 /* ---------------------------------------------------------------------
+   6 bis. Touche Échap : revenir à l'étape d'avant (même lien que le bouton ◀)
+   --------------------------------------------------------------------- */
+function gererEchap() {
+  const precedent = document.querySelector('#bandeau .precedent');
+  if (!precedent) return;
+  document.addEventListener('keydown', (evenement) => {
+    // Échap dans un champ (recherche, formulaire) : on laisse le champ gérer la touche
+    if (evenement.target.closest('input, select, textarea')) return;
+    if (evenement.key === 'Escape') window.location.href = precedent.href;
+  });
+}
+
+/* ---------------------------------------------------------------------
+   7. Espace maîtresse : tableaux avec recherche et tri
+   --------------------------------------------------------------------- */
+function gererTableaux() {
+  document.querySelectorAll('table.tableau').forEach((tableau) => {
+    const corps = tableau.tBodies[0];
+    const lignes = [...corps.rows];
+
+    // Zone de recherche + compteur, créés au-dessus du tableau
+    const barre = document.createElement('div');
+    barre.className = 'filtre';
+    barre.innerHTML = `<input type="search" placeholder="🔍 Rechercher (nom, titre...)" aria-label="Rechercher dans le tableau">
+                       <span class="compteur"></span>`;
+    tableau.before(barre);
+    const champ = barre.querySelector('input');
+    const compteur = barre.querySelector('.compteur');
+
+    const compter = () => {
+      const visibles = lignes.filter((ligne) => !ligne.hidden).length;
+      compteur.textContent = `${visibles} ligne${visibles > 1 ? 's' : ''}`;
+    };
+
+    // Filtre : on cache les lignes qui ne contiennent pas le texte tapé
+    // normalize + replace : la recherche ignore les accents (é = e)
+    const simplifier = (texte) => texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    champ.addEventListener('input', () => {
+      const cherche = simplifier(champ.value.trim());
+      lignes.forEach((ligne) => { ligne.hidden = !simplifier(ligne.textContent).includes(cherche); });
+      compter();
+    });
+    compter();
+
+    // Tri : un clic sur un titre de colonne trie le tableau, un 2e clic inverse l'ordre
+    tableau.querySelectorAll('thead th').forEach((titre, colonne) => {
+      titre.tabIndex = 0;
+      titre.title = 'Cliquer pour trier';
+      const trier = () => {
+        const croissant = titre.getAttribute('aria-sort') !== 'ascending';
+        tableau.querySelectorAll('thead th').forEach((th) => th.removeAttribute('aria-sort'));
+        titre.setAttribute('aria-sort', croissant ? 'ascending' : 'descending');
+        // data-tri (dates aaaa-mm-jj) sinon le texte de la cellule
+        const valeur = (ligne) => ligne.cells[colonne].dataset.tri ?? ligne.cells[colonne].textContent.trim();
+        lignes.sort((a, b) => valeur(a).localeCompare(valeur(b), 'fr', { numeric: true }) * (croissant ? 1 : -1));
+        corps.append(...lignes);   // append déplace les lignes existantes dans le nouvel ordre
+      };
+      titre.addEventListener('click', trier);
+      titre.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trier(); } });
+    });
+  });
+}
+
+/* ---------------------------------------------------------------------
+   8. Espace maîtresse : formulaires d'ajout
+   --------------------------------------------------------------------- */
+function gererFormulaires() {
+  // Aperçu de l'image choisie dans la liste déroulante
+  document.querySelectorAll('select[data-apercu]').forEach((liste) => {
+    const apercu = document.getElementById(liste.dataset.apercu);
+    if (!apercu) return;
+    liste.addEventListener('change', () => {
+      apercu.src = liste.selectedOptions[0].dataset.src;
+      apercu.classList.remove('change');
+      void apercu.offsetWidth;            // relance l'animation CSS
+      apercu.classList.add('change');
+    });
+  });
+
+  // Après l'envoi, le bouton est désactivé : un double clic n'ajoute pas deux fois l'élève
+  document.querySelectorAll('form.formulaire').forEach((formulaire) => {
+    formulaire.addEventListener('submit', () => {
+      const bouton = formulaire.querySelector('[type="submit"]');
+      bouton.disabled = true;
+      bouton.textContent = 'Enregistrement…';
+    });
+  });
+}
+
+/* ---------------------------------------------------------------------
    Lancement
    --------------------------------------------------------------------- */
 afficherEtapes();
@@ -174,3 +279,6 @@ numeroterCases();
 gererClics();
 gererClavier();
 gererConfirmation();
+gererEchap();
+gererTableaux();
+gererFormulaires();

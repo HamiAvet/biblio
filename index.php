@@ -35,7 +35,16 @@ $li = (int) ($_GET['li'] ?? 0);
 		<!-- Le bandeau : titre (image de fond), date du jour, bouton accueil -->
 		<header id="bandeau">
 			<p class="date"><?php echo "Le " . jourdate_fr(date('Y-m-d-w')); ?></p>
+			<?php
+			/* Bouton « étape précédente » : revient d'un cran sans repasser par l'accueil */
+			$precedent = etape_precedente($id, $el, $li);
+			if ($precedent != '') {
+				echo '<a class="precedent" href="' . h($precedent) . '" title="Revenir à l\'étape d\'avant">◀</a>';
+			}
+			?>
 			<a class="accueil" href="?" title="Retour à l'accueil"><img src="images/accueil.png" alt="Accueil"></a>
+			<!-- Lien discret vers l'espace de la maîtresse (dossier maitresse) -->
+			<a class="lien-maitresse" href="maitresse/">Maîtresse</a>
 		</header>
 		<!-- Fil d'étapes (rempli par script.js selon l'adresse) -->
 		<nav id="etapes" aria-label="Étapes"></nav>
