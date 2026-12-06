@@ -5,18 +5,18 @@
 
 /* ---------- Couleurs et tailles communes (variables CSS) ---------- */
 :root {
-	--bleu: #1f63c9;            /* emprunter (le livre bleu)              */
-	--rouge: #b5174b;           /* rendre (le livre rouge)                */
+	--bleu: #2563EB;            /* emprunter (le livre bleu)              */
+	--rouge: #E11D48;           /* rendre (le livre rouge)                */
 	--orange: #f77f00;
 	--vert: #2a9d8f;
-	--erreur: #c62828;
-	--texte: #1b2a41;
+	--erreur: #be1818;
+	--texte: #1E293B;
 	--gris: #8a94a6;
-	--fond: #f4f7fb;            /* fond de la page                        */
+	--fond: #F1F5F9;            /* fond de la page                        */
 	--blanc: #ffffff;
 	--accent: var(--bleu);      /* couleur du parcours en cours           */
 	--accent-clair: #e8f0fc;
-	--largeur: 1050px;          /* largeur de l'application (le bandeau)  */
+	/*--largeur: 1360px;          /* largeur de l'application (le bandeau)  */
 	--rayon: 12px;              /* arrondi des cadres                     */
 	--ombre: 0 4px 14px rgba(27, 42, 65, 0.12);
 	--police: Verdana, Arial, sans-serif;
@@ -35,7 +35,7 @@ body.mode-rendre {
 /* ---------- La page ---------- */
 body {
 	margin: 0;
-	padding: 20px 10px 40px;
+	padding: 0;
 	min-height: 100vh;
 	background: var(--fond);
 	font: 15px/1.4 var(--police);
@@ -45,7 +45,7 @@ body {
 /* CENTRAGE de toute l'application */
 #application {
 	width: 100%;
-	max-width: var(--largeur);
+	/*max-width: var(--largeur);*/
 	margin: 0 auto;
 }
 
@@ -162,41 +162,111 @@ body {
 
 /* ---------- La zone de contenu ---------- */
 #contenu {
-	padding: 22px;
-	background: var(--blanc);
-	border-radius: 0 0 var(--rayon) var(--rayon);
-	box-shadow: var(--ombre);
-	text-align: center;
+    padding: 22px;
+    background: var(--blanc);
+    border-radius: 0 0 var(--rayon) var(--rayon);
+    box-shadow: var(--ombre);
+    max-width: 1360px;
+    width: 100%;
+    margin: 0 auto;
+    text-align: center;
 }
 
 /* ---------- Accueil : les deux gros livres ---------- */
 .accueil-choix {
-	display: flex;
-	justify-content: space-around;
-	flex-wrap: wrap;
-	gap: 20px;
-	padding: 10px 0;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 30px;
+    padding: 30px 0;
+    margin: 0 auto;
 }
+/* ---------- Cartes ---------- */
 .bouton-livre {
-	display: block;
-	padding: 16px 30px;
-	border-radius: 20px;
-	transition: transform 0.25s, background-color 0.25s, opacity 0.25s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 400px;
+    padding: 30px;
+    gap: 12px;
+    background: var(--couleur-fond);
+    color: var(--couleur);
+    border-radius: 24px;
+    text-decoration: none;
+    transition: transform 0.25s, box-shadow 0.25s;
 }
+
+/* Couleurs des cartes */
+.bouton-livre.emprunter {
+    --couleur: var(--bleu);
+    --couleur-fond: #DDEBFD;
+}
+.bouton-livre.rendre {
+    --couleur: var(--rouge);
+    --couleur-fond: #FDE4E9;
+}
+
+/* Animation au survol */
+.bouton-livre:hover,
+.bouton-livre:focus-visible {
+    transform: translateY(-6px);
+    box-shadow: var(--ombre);
+}
+
+/* Image */
 .bouton-livre img {
-	display: block;
-	max-width: 100%;
-	height: auto;
+    display: block;
+    width: 180px;
+    height: 180px;
+    object-fit: contain;
 }
-.bouton-livre.emprunter:hover,
-.bouton-livre.emprunter:focus-visible {
-	background: #e8f0fc;
-	transform: translateY(-6px) rotate(-2deg);
+
+/* Titre */
+.bouton-livre .titre {
+    font-size: 24px;
+    font-weight: bold;
+    margin: 0;
 }
-.bouton-livre.rendre:hover,
-.bouton-livre.rendre:focus-visible {
-	background: #fbe9ef;
-	transform: translateY(-6px) rotate(2deg);
+
+/* Description */
+.bouton-livre .texte {
+    font-size: 16px;
+    margin: 0 0 10px;
+}
+
+/* Bouton */
+.bouton-livre .bouton-texte {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: var(--couleur);
+    color: var(--blanc);
+    border-radius: 12px;
+    border: none;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    margin-top: auto;
+    cursor: pointer;
+}
+
+/* Bienvenue */
+.bienvenue {
+    text-align: center;
+    padding-top: 20px;
+}
+.bienvenue h1 {
+    font-size: 32px;
+    color: var(--texte);
+    margin: 0;
+}
+.bienvenue p {
+    font-size: 18px;
+    color: var(--gris);
+    margin: 8px 0 0;
 }
 
 /* ---------- La grille des élèves et des livres ---------- */
