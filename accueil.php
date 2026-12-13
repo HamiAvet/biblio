@@ -6,15 +6,15 @@
 
 <div class="accueil-choix">
   <a class="bouton-livre emprunter" href="?id=1">
-    <img src="images/emprunter.png" alt="Emprunter un livre">
+    <img class="icone" src="images/emprunter.png" alt="Emprunter un livre">
     <h2 class="titre">Emprunter un livre</h2>
     <p class="texte">Je veux emprunter un livre</p>
-    <span class="bouton-texte">C'est parti ! →</span>
+    <span class="bouton-texte">C'est parti ! <img class="suivant" src="images/suivant.png" alt="→"></span>
   </a>
   <a class="bouton-livre rendre" href="?id=2">
-    <img src="images/rendre.png" alt="Rendre un livre">
+    <img class="icone" src="images/rendre.png" alt="Rendre un livre">
     <h2 class="titre">Rendre un livre</h2>
     <p class="texte">Je veux rendre un livre</p>
-    <span class="bouton-texte">C'est parti ! →</span>
+    <span class="bouton-texte">C'est parti ! <img class="suivant" src="images/suivant.png" alt="→"></span>
   </a>
 </div>

@@ -24,7 +24,7 @@ $li = (int) ($_GET['li'] ?? 0);
 <!-- Adapte l'affichage à la largeur de l'écran (tablette, téléphone) -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bibliothèque</title>
-<link rel="icon" href="images/accueil.png">
+<link rel="icon" href="images/icone.png">
 <link rel="stylesheet" href="styles.css">
 <!-- defer : le script est exécuté une fois la page entièrement chargée -->
 <script src="script.js" defer></script>
@@ -32,19 +32,39 @@ $li = (int) ($_GET['li'] ?? 0);
 <body>
 	<!-- L'application : un bandeau en haut, le contenu en dessous -->
 	<div id="application">
-		<!-- Le bandeau : titre (image de fond), date du jour, bouton accueil -->
+		<!-- Le bandeau : identité de l'application et navigation -->
 		<header id="bandeau">
-			<p class="date"><?php echo "Le " . jourdate_fr(date('Y-m-d-w')); ?></p>
-			<?php
-			/* Bouton « étape précédente » : revient d'un cran sans repasser par l'accueil */
-			$precedent = etape_precedente($id, $el, $li);
-			if ($precedent != '') {
-				echo '<a class="precedent" href="' . h($precedent) . '" title="Revenir à l\'étape d\'avant">◀</a>';
-			}
-			?>
-			<a class="accueil" href="?" title="Retour à l'accueil"><img src="images/accueil.png" alt="Accueil"></a>
-			<!-- Lien discret vers l'espace de la maîtresse (dossier maitresse) -->
-			<a class="lien-maitresse" href="maitresse/">Maîtresse</a>
+			<div class="identite">
+				<img class="logo" src="images/icone.png" alt="Logo">
+				<div class="nom-app">
+					<h1 class="titre">Bibliothèque <span>CP</span></h1>
+					<p class="sous-titre">En avant les histoires !</p>
+				</div>
+			</div>
+
+			<div class="navigation">
+				<p class="date"><?php echo "Le " . jourdate_fr(date('Y-m-d-w')); ?></p>
+				<div class="boutons-navigation">
+					<!-- Espace maîtresse -->
+					<a class="lien-maitresse" href="maitresse/">
+						<img src="images/maitresse.png" alt="">
+						Maîtresse
+					</a>
+
+					<!-- Étape précédente -->
+					<?php
+					$precedent = etape_precedente($id, $el, $li);
+					if ($precedent != '') {
+						echo '<a class="precedent" href="' . h($precedent) . '" title="Revenir à l\'étape d\'avant"><img src="images/precedent.png" alt="Précédent"></a>';
+					}
+					?>
+
+					<!-- Retour à l'accueil -->
+					<a class="accueil" href="?" title="Retour à l'accueil">
+						<img src="images/accueil.png" alt="Accueil">
+					</a>
+				</div>
+			</div>
 		</header>
 		<!-- Fil d'étapes (rempli par script.js selon l'adresse) -->
 		<nav id="etapes" aria-label="Étapes"></nav>

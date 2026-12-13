@@ -17,18 +17,16 @@ $SQL = "SELECT ELEVE.IdELEVE, ELEVE.NomEleve, ELEVE.PrenomEleve, ELEVE.ImageElev
 /* MAX_EMPRUNTS est une constante écrite dans le code (pas une saisie) : on peut la coller dans le SQL */
 $Req = $bdd->query($SQL);
 
-/* Création d'un tableau contenant, pour chaque élève, le lien vers l'étape suivante
- * Sous le nom : un petit livre 📖 par livre déjà emprunté */
+/* Création des cartes avec le nombre de livres déjà empruntés. */
 $tableau = [];
 while ($val = $Req->fetch()) {
-    $tableau[] = case_grille(
+    $tableau[] = case_eleve(
         "?id=1&el=" . $val['IdELEVE'],
-        'eleve',
         $val['ImageEleve'],
-        $val['PrenomEleve'] . " " . $val['NomEleve'],
-        str_repeat('📖', (int) $val['NbEnCours'])
+        $val['PrenomEleve'],
+        $val['NomEleve'],
+        (int) $val['NbEnCours']
     );
 }
 
-/* Affichage des élèves sur 7 colonnes */
-afficher_grille($tableau, 7);
+afficher_grille_eleves($tableau);

@@ -36,14 +36,18 @@ function afficherEtapes() {
   const nav = document.getElementById('etapes');
   if (!nav || espaceMaitresse || (id !== 1 && id !== 2)) return;
 
-  const etapeEnCours = el === 0 ? 1 : (li === 0 ? 2 : 3);
+  // La dernière étape n'est affichée comme active qu'après confirmation.
+  const confirmation = document.querySelector('.confirmation');
+  const etapeEnCours = el === 0 ? 1 : (li === 0 || !confirmation ? 2 : 3);
   const etapes = [
-    { icone: '🧒', texte: "L'élève" },
-    { icone: '📖', texte: 'Le livre' },
-    { icone: id === 1 ? '🎉' : '✅', texte: "C'est fait" },
+    { icone: 'etape-eleve.png', texte: "L'élève" },
+    { icone: id === 1 ? 'etape-emprunter.png' : 'etape-rendre.png', texte: 'Le livre' },
+    { icone: 'etape-validation.png', texte: "C'est fait !" },
   ];
 
   const liste = document.createElement('ol');
+  const adresses = { 1: `?id=${id}`, 2: `?id=${id}&el=${el}` };
+
   etapes.forEach((etape, i) => {
     const numero = i + 1;
     const item = document.createElement('li');
@@ -52,24 +56,30 @@ function afficherEtapes() {
       item.className = 'actuelle';
       item.setAttribute('aria-current', 'step');
     }
-    const contenu = `<span class="icone" aria-hidden="true">${etape.icone}</span><span class="texte">${etape.texte}</span>`;
-    // Étape déjà faite (1 ou 2) : elle devient un lien pour y revenir directement
-    const adresses = { 1: `?id=${id}`, 2: `?id=${id}&el=${el}` };
+
+    const contenu = `
+      <span class="cadre-icone">
+        <img class="icone" src="images/${etape.icone}" alt="">
+      </span>
+      <span class="texte">${etape.texte}</span>
+      <span class="indicateur" aria-hidden="true"></span>`;
+
+    // Les étapes déjà faites restent cliquables.
     if (numero < etapeEnCours && adresses[numero]) {
-      item.innerHTML = `<a href="${adresses[numero]}" title="Revenir à cette étape">${contenu}</a>`;
+      item.innerHTML = `<a class="etape-contenu" href="${adresses[numero]}" title="Revenir à cette étape">${contenu}</a>`;
     } else {
-      item.innerHTML = contenu;
+      item.innerHTML = `<div class="etape-contenu">${contenu}</div>`;
     }
     liste.appendChild(item);
   });
-  nav.appendChild(liste);
+  nav.replaceChildren(liste);
 }
 
 /* ---------------------------------------------------------------------
    3. Apparition des cases en cascade
    --------------------------------------------------------------------- */
 function numeroterCases() {
-  document.querySelectorAll('.grille .case').forEach((laCase, i) => {
+  document.querySelectorAll('.grille .case, .grille-eleves .carte-eleve').forEach((laCase, i) => {
     laCase.style.setProperty('--i', i);   // utilisé par le délai d'animation en CSS
   });
 }
@@ -81,7 +91,7 @@ function numeroterCases() {
 let pageEnCours = false;
 
 function gererClics() {
-  document.querySelectorAll('.grille .case a, .accueil-choix a').forEach((lien) => {
+  document.querySelectorAll('.grille .case a, .grille-eleves .carte-eleve, .accueil-choix a').forEach((lien) => {
     lien.addEventListener('click', (evenement) => {
       // Ctrl + clic, clic molette... : on laisse le navigateur faire
       if (evenement.ctrlKey || evenement.metaKey || evenement.shiftKey || evenement.button !== 0) return;
@@ -95,7 +105,7 @@ function gererClics() {
 
       pageEnCours = true;
 
-      const laCase = lien.closest('.case, .bouton-livre');
+      const laCase = lien.closest('.case, .bouton-livre, .carte-eleve');
       laCase.classList.add('choisie');
       lien.closest('.grille, .accueil-choix').classList.add('choix-fait');
 

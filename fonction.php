@@ -123,6 +123,46 @@ function case_grille($lien, $dossier, $image, $texte, $detail = '', $classe = ''
          . '<span>' . h($texte) . '</span>' . $petit . '</a>';
 }
 
+/* Carte réservée au parcours élève : photo, prénom, nom et livres en cours. */
+function case_eleve($lien, $image, $prenom, $nom, $nbLivres = 0, $selectionnee = false)
+{
+    $classeSelection = $selectionnee ? ' selectionnee' : '';
+    $badge = '';
+
+    if ($nbLivres > 0) {
+        $badge = '<span class="badge-livres">'
+               . '<img src="' . h(racine() . 'images/comt-etape-emprunter.png') . '" alt="">'
+               . h($nbLivres)
+               . '</span>';
+    }
+
+    return '<a class="carte-eleve' . $classeSelection . '" href="' . h($lien) . '">'
+         . '<div class="photo-eleve">'
+         . '<img src="' . h(chemin_image('eleve', $image)) . '" alt="" loading="lazy">'
+         . '</div>'
+         . '<div class="infos-eleve">'
+         . '<span class="prenom-eleve">' . h($prenom) . '</span>'
+         . '<span class="nom-eleve">' . h($nom) . '</span>'
+         . $badge
+         . '</div>'
+         . '</a>';
+}
+
+/* Une seule grille responsive, sans cases vides ni lignes imposées par PHP. */
+function afficher_grille_eleves($tableau)
+{
+    if (count($tableau) === 0) {
+        afficher_grille($tableau);
+        return;
+    }
+
+    echo '<div class="grille grille-eleves">';
+    foreach ($tableau as $case) {
+        echo $case;
+    }
+    echo '</div>';
+}
+
 /* Fonction donnant l'adresse de l'étape précédente du parcours élève
  *   liste des élèves (el = 0)      => accueil
  *   liste des livres (li = 0)      => liste des élèves

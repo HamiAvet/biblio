@@ -6,9 +6,11 @@
 /* ---------- Couleurs et tailles communes (variables CSS) ---------- */
 :root {
 	--bleu: #2563EB;            /* emprunter (le livre bleu)              */
+	--bleu-hover: #1D4ED8;       /* état survol du bleu */
 	--rouge: #E11D48;           /* rendre (le livre rouge)                */
+	--rouge-hover: #c81e3a;       /* état survol du rouge */
 	--orange: #f77f00;
-	--vert: #2a9d8f;
+	--vert: #0F766E;
 	--erreur: #be1818;
 	--texte: #1E293B;
 	--gris: #8a94a6;
@@ -16,7 +18,7 @@
 	--blanc: #ffffff;
 	--accent: var(--bleu);      /* couleur du parcours en cours           */
 	--accent-clair: #e8f0fc;
-	/*--largeur: 1360px;          /* largeur de l'application (le bandeau)  */
+	--largeur: 1200px;          /* largeur de l'application (le bandeau)  */
 	--rayon: 12px;              /* arrondi des cadres                     */
 	--ombre: 0 4px 14px rgba(27, 42, 65, 0.12);
 	--police: Verdana, Arial, sans-serif;
@@ -26,6 +28,12 @@
 body.mode-rendre {
 	--accent: var(--rouge);
 	--accent-clair: #fbe9ef;
+}
+
+/* Parcours « Maîtresse » : tout passe en vert (classe ajoutée par script.js) */
+body.mode-maitresse {
+    --accent: #0F766E;
+    --accent-clair: #E0F2EF;
 }
 
 *, *::before, *::after {
@@ -44,129 +52,250 @@ body {
 
 /* CENTRAGE de toute l'application */
 #application {
-	width: 100%;
-	/*max-width: var(--largeur);*/
+	max-width: var(--largeur);
 	margin: 0 auto;
 }
 
 /* ---------- Le bandeau ---------- */
 #bandeau {
-	position: relative;
-	aspect-ratio: 1050 / 94;                       /* proportions de l'image */
-	background: url('images/bandeau.png') left center / cover no-repeat;
-	border-radius: var(--rayon) var(--rayon) 0 0;
-	color: var(--blanc);
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 20px;
+	width: 100%;
+	padding: 20px 40px;
+	background: var(--blanc);
+	color: var(--texte);
+	border-bottom: 1px solid #E2E8F0;
+	box-shadow: var(--ombre);
+}
+#bandeau .identite {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+#bandeau .logo {
+	display: block;
+	width: 80px;
+	height: 80px;
+	object-fit: contain;
+}
+#bandeau .nom-app {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+#bandeau .titre {
+	margin: 0;
+	font-size: 32px;
+	font-weight: bold;
+	color: var(--texte);
+}
+#bandeau .titre span {
+	color: var(--bleu);
+}
+#bandeau .sous-titre {
+	margin: 4px 0 0;
+	font-size: 14px;
+	color: var(--gris);
 }
 #bandeau .date {
-	position: absolute;
-	top: 6px;
-	right: 12px;
 	margin: 0;
-	font-size: 11px;
-	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+	font-size: 13px;
+	color: var(--gris);
 }
-#bandeau .accueil {
-	position: absolute;
-	right: 10px;
-	bottom: 8px;
-	border-radius: 50%;
+#bandeau .navigation {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 10px;
+}
+#bandeau .boutons-navigation {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+#bandeau .lien-maitresse,
+#bandeau .precedent {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	height: 44px;
+	padding: 0 16px;
+	background: #E0F2EF;
+	color: var(--vert);
+	border-radius: 12px;
+	font-weight: bold;
+	text-decoration: none;
+	transition: background 0.2s, transform 0.2s;
+}
+#bandeau .lien-maitresse img,
+#bandeau .precedent img {
+	display: block;
+	width: 26px;
+	height: 26px;
+	object-fit: contain;
+}
+#bandeau .lien-maitresse:hover,
+#bandeau .precedent:hover {
+	background: #CCEBE5;
+	transform: scale(1.05);
+}
+#bandeau .accueil,
+#bandeau .precedent {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	background: var(--accent-clair);
+	color: var(--accent);
+	border-radius: 12px;
+	font-size: 22px;
+	font-weight: bold;
+	text-decoration: none;
+	transition: transform 0.2s, background 0.2s;
 }
 #bandeau .accueil img {
 	display: block;
-	width: 42px;
-	height: auto;
-	transition: transform 0.2s;
+	width: 30px;
+	height: 30px;
+	object-fit: contain;
 }
-#bandeau .accueil:hover img,
-#bandeau .accueil:focus-visible img {
-	transform: scale(1.15) rotate(-8deg);
-}
-
-/* Bouton « étape précédente » (à gauche du bouton accueil) */
-#bandeau .precedent {
-	position: absolute;
-	right: 64px;
-	bottom: 8px;
-	display: grid;
-	place-items: center;
-	width: 42px;
-	height: 42px;
-	border-radius: 50%;
-	background: var(--blanc);
-	color: var(--accent);
-	font-size: 20px;
-	text-decoration: none;
-	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-	transition: transform 0.2s;
-}
-#bandeau .precedent:hover,
-#bandeau .precedent:focus-visible {
-	transform: translateX(-4px) scale(1.1);
+#bandeau .accueil:hover,
+#bandeau .precedent:hover {
+	transform: scale(1.08);
+	background: #DDEBFD;
+	color: var(--blanc);
 }
 
-/* ---------- Le fil d'étapes (créé par script.js) ---------- */
+/* ---------- Le fil d'étapes : pictogrammes ---------- */
 #etapes {
-	background: var(--blanc);
-	border-bottom: 1px solid #e3e9f2;
+    background: var(--blanc);
+    border-bottom: 1px solid #E2E8F0;
 }
 #etapes:empty {
-	display: none;
+    display: none;
 }
 #etapes ol {
-	display: flex;
-	justify-content: center;
-	gap: 8px;
-	margin: 0;
-	padding: 12px;
-	list-style: none;
+    display: flex;
+    justify-content: center;
+    gap: 38px;
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 18px 16px;
+    list-style: none;
 }
 #etapes li {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	padding: 6px 14px;
-	border-radius: 999px;
-	background: #eef2f7;
-	color: var(--gris);
-	font-size: 13px;
-	font-weight: bold;
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    max-width: 124px;
+    color: #64748B;
+    text-align: center;
+    font-size: 13px;
+    font-weight: bold;
 }
-#etapes li + li::before {            /* petite flèche entre deux étapes */
-	content: '›';
-	margin: 0 6px 0 -14px;
-	color: var(--gris);
-	font-size: 20px;
+#etapes .etape-contenu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    color: inherit;
+    text-decoration: none;
 }
-#etapes li.faite {
-	background: var(--accent-clair);
-	color: var(--accent);
-}
-#etapes li.actuelle {
-	background: var(--accent);
-	color: var(--blanc);
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+#etapes .cadre-icone {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 12px;
+    background: #F1F5F9;
+    border: 2px solid #E2E8F0;
+    border-radius: 18px;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
 }
 #etapes .icone {
-	font-size: 18px;
+    display: block;
+    width: 100%;
+    max-width: 78px;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+    opacity: 0.36;
+    filter: grayscale(1);
 }
-#etapes li a {                         /* étape déjà faite : on peut y revenir */
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	color: inherit;
-	text-decoration: none;
+#etapes .indicateur {
+    width: 65%;
+    height: 5px;
+    background: #E2E8F0;
+    border-radius: 999px;
 }
-#etapes li a:hover .texte {
-	text-decoration: underline;
+/* Flèches entre les pictogrammes */
+#etapes li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    width: 38px;
+    height: 0;
+    padding-top: 50%;
+    transform: translateY(-75%);
+    background-image: url('images/etape-actuelle.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 30px 30px;
+    pointer-events: none;
+}
+/* Étape actuelle */
+#etapes li.actuelle { color: var(--accent); }
+#etapes li.actuelle .cadre-icone {
+    background: var(--accent-clair);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-clair);
+}
+#etapes li.actuelle .indicateur { background: var(--accent); }
+#etapes li.actuelle .icone,
+#etapes li.faite .icone {
+    opacity: 1;
+    filter: none;
+}
+/* Étapes terminées */
+#etapes li.faite { color: var(--vert); }
+#etapes li.faite .cadre-icone { border-color: var(--vert); }
+#etapes li.faite .indicateur { background: var(--vert); }
+#etapes li.faite::after { background-image: url('images/etape-fait.png'); }
+#etapes li.faite .cadre-icone::after {
+    content: '✓';
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 2px solid var(--blanc);
+    border-radius: 50%;
+    background: var(--vert);
+    color: var(--blanc);
+    font-size: 16px;
+}
+#etapes li a:hover .cadre-icone,
+#etapes li a:focus-visible .cadre-icone {
+    transform: translateY(-3px);
+    background: var(--accent-clair);
 }
 
 /* ---------- La zone de contenu ---------- */
 #contenu {
     padding: 22px;
-    background: var(--blanc);
+    /*background: var(--blanc);
     border-radius: 0 0 var(--rayon) var(--rayon);
-    box-shadow: var(--ombre);
-    max-width: 1360px;
+    box-shadow: var(--ombre);*/
+    max-width: var(--largeur);
     width: 100%;
     margin: 0 auto;
     text-align: center;
@@ -182,7 +311,6 @@ body {
     padding: 30px 0;
     margin: 0 auto;
 }
-/* ---------- Cartes ---------- */
 .bouton-livre {
     display: flex;
     flex-direction: column;
@@ -198,8 +326,6 @@ body {
     text-decoration: none;
     transition: transform 0.25s, box-shadow 0.25s;
 }
-
-/* Couleurs des cartes */
 .bouton-livre.emprunter {
     --couleur: var(--bleu);
     --couleur-fond: #DDEBFD;
@@ -208,38 +334,31 @@ body {
     --couleur: var(--rouge);
     --couleur-fond: #FDE4E9;
 }
-
-/* Animation au survol */
 .bouton-livre:hover,
 .bouton-livre:focus-visible {
     transform: translateY(-6px);
     box-shadow: var(--ombre);
 }
-
-/* Image */
-.bouton-livre img {
+.bouton-livre .icone {
     display: block;
     width: 180px;
     height: 180px;
     object-fit: contain;
 }
-
-/* Titre */
 .bouton-livre .titre {
     font-size: 24px;
     font-weight: bold;
     margin: 0;
 }
-
-/* Description */
 .bouton-livre .texte {
     font-size: 16px;
     margin: 0 0 10px;
 }
-
-/* Bouton */
 .bouton-livre .bouton-texte {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     width: 100%;
     padding: 16px;
     background: var(--couleur);
@@ -252,19 +371,25 @@ body {
     margin-top: auto;
     cursor: pointer;
 }
-
-/* Bienvenue */
+.bouton-livre.emprunter:hover .bouton-texte,
+.bouton-livre.emprunter:focus-visible .bouton-texte {
+    background: var(--bleu-hover);
+}
+.bouton-livre.rendre:hover .bouton-texte,
+.bouton-livre.rendre:focus-visible .bouton-texte {
+    background: var(--rouge-hover);
+}
 .bienvenue {
     text-align: center;
     padding-top: 20px;
 }
 .bienvenue h1 {
-    font-size: 32px;
+    font-size: 28px;
     color: var(--texte);
     margin: 0;
 }
 .bienvenue p {
-    font-size: 18px;
+    font-size: 22px;
     color: var(--gris);
     margin: 8px 0 0;
 }
@@ -277,7 +402,7 @@ body {
 }
 .grille .ligne {
 	display: grid;
-	grid-template-columns: repeat(var(--colonnes, 7), minmax(0, 1fr));   /* --colonnes vient de PHP ; minmax évite les débordements */
+	grid-template-columns: repeat(var(--colonnes, 7), minmax(0, 1fr));
 	gap: 10px;
 }
 .case {
@@ -285,12 +410,13 @@ body {
 	border: 2px solid #e3e9f2;
 	border-radius: var(--rayon);
 	background: var(--blanc);
-	transition: transform 0.2s, border-color 0.2s, background-color 0.2s, opacity 0.25s, filter 0.25s;
+	transition: transform 0.2s, border-color 0.2s, background-color 0.2s,
+	            opacity 0.25s, filter 0.25s;
 }
 .case a {
 	flex: 1;
 	min-width: 0;
-	overflow-wrap: anywhere;       /* un nom trop long passe à la ligne */
+	overflow-wrap: anywhere;
 }
 .case:hover,
 .case:focus-within {
@@ -303,6 +429,99 @@ body {
 	border-style: dashed;
 	background: transparent;
 	transform: none;
+}
+
+.grille.grille-eleves,
+.grille-eleves {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.carte-eleve {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 300px;
+    text-decoration: none;
+    background: var(--blanc);
+    border: 2px solid #d9e2ec;
+    border-radius: 18px;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    color: var(--texte);
+}
+
+.carte-eleve:hover,
+.carte-eleve:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(27, 42, 65, 0.12);
+    border-color: #2563EB;
+}
+
+.carte-eleve.selectionnee,
+.carte-eleve.choisie {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+/* Zone photo */
+.photo-eleve {
+    padding: 10px 10px 0;
+}
+
+.photo-eleve img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 14px;
+    background: #eef2f7;
+}
+
+/* Texte */
+.infos-eleve {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 12px 10px 14px;
+    text-align: center;
+}
+
+.prenom-eleve {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1E293B;
+    line-height: 1.2;
+}
+
+.nom-eleve {
+    font-size: 14px;
+    color: #64748B;
+    line-height: 1.2;
+}
+
+/* Badge livres empruntés */
+.badge-livres {
+    margin-top: auto;
+    padding: 6px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 10px;
+    background: #E8F0FC;
+    color: #2563EB;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.badge-livres img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
 }
 
 /* Liens des cases */
@@ -362,7 +581,8 @@ a:focus-visible {
 }
 
 /* Effets ajoutés quand JavaScript est actif */
-html.js .grille .case:not(.case-vide) {
+html.js .grille .case:not(.case-vide),
+html.js .grille-eleves .carte-eleve {
 	animation: apparition 0.4s ease-out backwards;
 	animation-delay: calc(var(--i, 0) * 25ms);   /* --i est fixé par script.js */
 }
@@ -379,6 +599,7 @@ html.js .accueil-choix .bouton-livre.rendre {
 
 /* Après un clic : la case choisie grossit, les autres s'effacent */
 .choix-fait .case:not(.choisie),
+.choix-fait .carte-eleve:not(.choisie),
 .choix-fait .bouton-livre:not(.choisie) {
 	opacity: 0.3;
 	filter: grayscale(1);
@@ -388,6 +609,9 @@ html.js .accueil-choix .bouton-livre.rendre {
 	transform: scale(1.08);
 	border-color: var(--accent);
 	background: var(--accent-clair);
+}
+.carte-eleve.choisie {
+	transform: scale(1.08);
 }
 
 /* Aucun résultat */
@@ -588,20 +812,6 @@ body.maitresse {
 	text-decoration: none;
 	opacity: 0.85;
 }
-.barre-maitresse a:hover { opacity: 1; text-decoration: underline; }
-
-/* Lien discret vers l'espace maîtresse dans la partie élève */
-#bandeau .lien-maitresse {
-	position: absolute;
-	right: 12px;
-	top: 26px;
-	font-size: 11px;
-	color: var(--blanc);
-	opacity: 0.6;
-	text-decoration: none;
-}
-#bandeau .lien-maitresse:hover { opacity: 1; }
-
 .titre-page {
 	margin: 0 0 16px;
 	font-size: 22px;
@@ -839,7 +1049,7 @@ html.js .tableau tbody tr {
 }
 
 /* ---------- Petits écrans (tablette, téléphone) ---------- */
-@media (max-width: 700px) {
+@media (max-width: 750px) {
 	body {
 		padding: 0;
 	}
@@ -848,8 +1058,25 @@ html.js .tableau tbody tr {
 		border-radius: 0;
 	}
 	#bandeau {
-		aspect-ratio: auto;                        /* hauteur fixe : le bouton accueil reste visible */
-		height: 64px;
+		flex-direction: column;
+		padding: 16px;
+		gap: 16px;
+	}
+	#bandeau .identite {
+		gap: 10px;
+	}
+	#bandeau .logo {
+		width: 60px;
+		height: 60px;
+	}
+	#bandeau .titre {
+		font-size: 24px;
+	}
+	#bandeau .sous-titre {
+		font-size: 12px;
+	}
+	#bandeau .navigation {
+		align-items: center;
 	}
 	#contenu {
 		padding: 10px 6px;
@@ -861,7 +1088,35 @@ html.js .tableau tbody tr {
 	a.lien1 { font-size: 9px; }
 	a.lien2 { font-size: 14px; min-height: 60px; }
 	#bandeau .accueil img { width: 30px; }
-	#etapes .texte { display: none; }   /* on ne garde que les icônes */
+}
+
+@media (max-width: 700px) {
+    #etapes li { max-width: 80px; font-size: 12px; }
+    #etapes .cadre-icone { padding: 8px; border-radius: 14px; }
+}
+
+@media (max-width: 475px) {
+	.bienvenue { 
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+	.bienvenue h1 {
+		width: 250px;
+	}
+
+	.bienvenue p {
+		width: 250px;
+	}
+}
+
+@media (max-width: 600px) {
+    .grille.grille-eleves,
+    .grille-eleves { gap: 8px; }
+    .photo-eleve { padding: 8px 8px 0; }
+    .infos-eleve { padding: 10px 8px 12px; }
+    .prenom-eleve { font-size: 15px; }
+    .nom-eleve { font-size: 12px; }
 }
 
 /* Pas d'animations pour ceux qui les ont désactivées dans leur système */
