@@ -115,23 +115,25 @@ function case_grille($lien, $dossier, $image, $texte, $detail = '', $classe = ''
     $plus  = $classe !== '' ? ' ' . h($classe) : '';
     /* S'il n'y a pas d'image, le texte est écrit plus gros (classe lien2) */
     if (empty($image)) {
-        return '<a class="lien2' . $plus . '" href="' . h($lien) . '"><span>' . h($texte) . '</span>' . $petit . '</a>';
+        return '<a class="lien2' . $plus . '" href="' . h($lien) . '"><span>'
+        . h($texte) . '</span>' . $petit . '</a>';
     }
-    /* loading="lazy" : le navigateur charge l'image seulement quand elle devient visible */
+    /* Le navigateur charge l'image seulement quand elle devient visible */
     return '<a class="lien1' . $plus . '" href="' . h($lien) . '">'
-         . '<img src="' . h(chemin_image($dossier, $image)) . '" alt="" loading="lazy">'
+         . '<img src="' . h(chemin_image($dossier, $image)) . '" alt="">'
          . '<span>' . h($texte) . '</span>' . $petit . '</a>';
 }
 
 /* Carte réservée au parcours élève : photo, prénom, nom et livres en cours. */
-function case_eleve($lien, $image, $prenom, $nom, $nbLivres = 0, $selectionnee = false)
+function case_eleve($lien, $image, $prenom, $nom, $nbLivres = 0, $selectionnee = false, $modeRetour = false)
 {
     $classeSelection = $selectionnee ? ' selectionnee' : '';
     $badge = '';
 
     if ($nbLivres > 0) {
+        $iconeLivre = $modeRetour ? 'compte-etape-emprunter-2.png' : 'compte-etape-emprunter-1.png';
         $badge = '<span class="badge-livres">'
-               . '<img src="' . h(racine() . 'images/comt-etape-emprunter.png') . '" alt="">'
+               . '<img src="' . h(racine() . 'images/' . $iconeLivre) . '" alt="">'
                . h($nbLivres)
                . '</span>';
     }

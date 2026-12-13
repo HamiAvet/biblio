@@ -18,7 +18,8 @@ while ($val = $Req->fetch()) {
         $val['ImageEleve'],
         $val['PrenomEleve'],
         $val['NomEleve'],
-        $val['NbEnCours']
+        $val['NbEnCours'],
+        modeRetour: true
     );
 }
 

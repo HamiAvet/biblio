@@ -457,13 +457,13 @@ body {
 .carte-eleve:focus-visible {
     transform: translateY(-3px);
     box-shadow: 0 6px 18px rgba(27, 42, 65, 0.12);
-    border-color: #2563EB;
+    border-color: var(--accent);
 }
 
 .carte-eleve.selectionnee,
 .carte-eleve.choisie {
-    border-color: #2563EB;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-clair);
 }
 
 /* Zone photo */
@@ -512,8 +512,8 @@ body {
     align-items: center;
     gap: 4px;
     border-radius: 10px;
-    background: #E8F0FC;
-    color: #2563EB;
+    background: var(--accent-clair);
+    color: var(--accent);
     font-size: 15px;
     font-weight: 700;
 }

@@ -43,9 +43,10 @@ CREATE TABLE IF NOT EXISTS LIVRE(
 CREATE TABLE IF NOT EXISTS EMPRUNT(
    IdELEVE INT NOT NULL, -- Identifiant de l'élève emprunteur
    IdLIVRE INT NOT NULL, -- Identifiant du livre emprunté
-   DateDebut DATE, -- Date de début de l'emprunt du livre (La date à laquelle l'élève emprunte le livre)
+   DateDebut DATE NOT NULL, -- Date de début de l'emprunt du livre (La date à laquelle l'élève emprunte le livre)
    DatePrevue DATE, -- Date prévue de retour du livre (La date à laquelle l'élève doit rendre le livre)
    DateRetour DATE, -- Date effective de retour du livre (La date à laquelle l'élève rend effectivement le livre)
+   PRIMARY KEY(IdELEVE, IdLIVRE, DateDebut),
    FOREIGN KEY(IdELEVE) REFERENCES ELEVE(IdELEVE), -- Clé étrangère vers la table ELEVE
    FOREIGN KEY(IdLIVRE) REFERENCES LIVRE(IdLIVRE) -- Clé étrangère vers la table LIVRE
 );
