@@ -615,11 +615,6 @@ html.js .accueil-choix .bouton-livre.rendre {
 	transform: scale(1.08);
 }
 
-/* Aucun résultat */
-.vide {
-	padding: 20px;
-}
-
 /* ---------- Confirmation (emprunt1.php, retour2.php) ---------- */
 .confirmation {
 	position: relative;
@@ -731,6 +726,12 @@ html.js .confirmation {
 	padding: 14px 18px;
 	border-radius: var(--rayon);
 	font-weight: bold;
+}
+.message.vide {
+	background: #F1F5F9;
+	border: 1px solid #cbd5e1;
+	color: var(--gris);
+	box-shadow: var(--ombre);
 }
 .message.erreur {
 	background: #fdecea;

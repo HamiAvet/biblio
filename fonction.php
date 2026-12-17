@@ -4,7 +4,7 @@
  * ==================================================================== */
 
 /* Nombre maximum de livres qu'un élève peut avoir en même temps */
-const MAX_EMPRUNTS = 2;
+const MAX_EMPRUNTS = 3;
 
 /* Fonction donnant le mois en français (1 => janvier)
  * match est une nouveauté de PHP 8 : il remplace un switch et renvoie directement une valeur */
@@ -188,7 +188,7 @@ function etape_precedente($id, $el, $li)
 function afficher_grille($tableau, $NbrCol = 7, $confirmer = '')
 {
     if (count($tableau) == 0) {
-        echo '<div class="vide"><img src="' . racine() . 'images/vide.gif" alt="Aucun résultat"></div>';
+        echo '<div class="message vide">Aucun résultat</div>';
         return;
     }
 
