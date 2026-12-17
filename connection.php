@@ -6,11 +6,11 @@
  * en PHP 7 : on utilise maintenant PDO (PHP Data Objects).
  * La variable $bdd est ensuite utilisée par toutes les pages du site.
  */
-$serveur     = 'localhost';
-$port        = 3306;        // WampServer : 3306 = MySQL, 3307 = MariaDB
-$base        = 'ecole';
-$utilisateur = 'root';
-$motdepasse  = '';          // Mot de passe vide par défaut sous WampServer
+$serveur     = getenv('DB_HOST') ?: 'localhost';
+$port        = getenv('DB_PORT') ?: 3306;        // WampServer : 3306 = MySQL, 3307 = MariaDB
+$base        = getenv('DB_NAME') ?: 'ecole';
+$utilisateur = getenv('DB_USER') ?: 'root';
+$motdepasse  = getenv('DB_PASSWORD') ?: '';          // Mot de passe vide par défaut sous WampServer
 
 // Les dates (emprunt, retour, bandeau) sont calculées à l'heure française
 date_default_timezone_set('Europe/Paris');
