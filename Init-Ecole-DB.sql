@@ -142,6 +142,22 @@ CREATE TABLE emprunt (
 
 ) ENGINE = InnoDB;
 
+DROP TABLE IF EXISTS MAITRESSE;
+
+-- Une ligne par compte qui peut ouvrir l'espace de la maîtresse.
+CREATE TABLE MAITRESSE (
+   IdMAITRESSE     INT           NOT NULL AUTO_INCREMENT,
+   LoginMaitresse  VARCHAR(45)   NOT NULL,      -- l'identifiant tapé à la connexion
+   MdpMaitresse    VARCHAR(255)  NOT NULL,      -- le HASH du mot de passe, jamais le mot de passe
+   PRIMARY KEY (IdMAITRESSE),
+   UNIQUE (LoginMaitresse)                      -- deux comptes ne peuvent pas avoir le même identifiant
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Le hash ci-dessous a été fabriqué avec :
+--    password_hash('Biblio-CP-2026', PASSWORD_DEFAULT)
+-- VARCHAR(255) : la longueur conseillée par la documentation PHP,
+-- car l'algorithme par défaut peut changer et produire des hash plus longs.
+
 
 -- ============================================================
 -- 3. INSERTION DES DONNÉES
@@ -393,6 +409,13 @@ VALUES
     (19, 39, '2026-12-03', '2026-12-18', '2026-12-03'),
     (20, 39, '2026-12-14', '2026-12-29', '2026-12-14');
 
+
+
+-- ------------------------------------------------------------
+-- 3.5. INSERTION DES COMPTES MAÎTRESSE
+-- ------------------------------------------------------------
+INSERT INTO MAITRESSE (LoginMaitresse, MdpMaitresse) VALUES
+('maitresse', '$2y$10$yWDZWcN2EP3PpBVM./oll.YNRdj.OhvCoam7P9JdZUAm.4FG/qCY2');
 
 -- ============================================================
 -- 4. VALIDATION DES INSERTIONS
