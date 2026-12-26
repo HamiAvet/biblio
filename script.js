@@ -207,6 +207,55 @@ function gererEchap() {
 /* ---------------------------------------------------------------------
    7. Espace maîtresse : tableaux avec recherche et tri
    --------------------------------------------------------------------- */
+function gererTableauDeBord() {
+  const bureau = document.querySelector('.bureau');
+  if (!bureau) return;
+
+  const champ = bureau.querySelector('.outils-emprunts input');
+  const filtres = bureau.querySelectorAll('[data-filtre]');
+  const aucun = bureau.querySelector('.aucun-emprunt');
+  const normaliser = texte => texte.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const emprunts = [...bureau.querySelectorAll('.apercu-emprunts tbody tr')].map(ligne => ({
+    ligne,
+    texte: normaliser(ligne.cells[0].textContent + ' ' + ligne.cells[1].textContent),
+    retard: !!ligne.querySelector('.en-retard')
+  }));
+  let filtre = 'tous';
+  const limite = Number(bureau.querySelector('.apercu-emprunts').dataset.limite);
+
+  function filtrer() {
+    const recherche = normaliser(champ.value.trim());
+    let visibles = 0;
+    for (const { ligne, texte, retard } of emprunts) {
+      const correspond = texte.includes(recherche) && (filtre === 'tous' || retard);
+      ligne.hidden = !correspond || visibles >= limite;
+      if (!ligne.hidden) visibles++;
+    }
+    aucun.hidden = visibles > 0;
+  }
+
+  function choisirFiltre(valeur) {
+    filtre = valeur;
+    filtres.forEach(bouton => bouton.setAttribute('aria-pressed', String(bouton.dataset.filtre === filtre)));
+    filtrer();
+  }
+
+  champ.addEventListener('input', filtrer);
+  filtres.forEach(bouton => bouton.addEventListener('click', () => choisirFiltre(bouton.dataset.filtre)));
+  filtrer();
+
+  // Les écrans de consultation et de gestion restent à créer.
+  const info = document.createElement('p');
+  info.className = 'info-maquette';
+  info.setAttribute('role', 'status');
+  bureau.querySelectorAll('.voir-emprunts, .consultations button, .gestion-bureau button').forEach(bouton => {
+    bouton.addEventListener('click', () => {
+      bouton.closest('section').append(info);
+      info.textContent = 'Cette action n’est pas encore disponible dans la maquette.';
+    });
+  });
+}
+
 function gererTableaux() {
   document.querySelectorAll('table.tableau').forEach((tableau) => {
     const corps = tableau.tBodies[0];
@@ -259,6 +308,23 @@ function gererTableaux() {
    8. Espace maîtresse : formulaires d'ajout
    --------------------------------------------------------------------- */
 function gererFormulaires() {
+  const connexion = document.querySelector('.connexion-maitresse');
+  const erreur = connexion?.querySelector('.erreur-connexion');
+  if (erreur) {
+    connexion.addEventListener('input', () => erreur.remove(), { once: true });
+  }
+
+  const oeil = connexion?.querySelector('.voir-mdp');
+  if (oeil) {
+    const motDePasse = document.getElementById('mdp');
+    oeil.hidden = false;
+    oeil.addEventListener('click', () => {
+      const afficher = motDePasse.type === 'password';
+      motDePasse.type = afficher ? 'text' : 'password';
+      oeil.setAttribute('aria-pressed', String(afficher));
+    });
+  }
+
   // Aperçu de l'image choisie dans la liste déroulante
   document.querySelectorAll('select[data-apercu]').forEach((liste) => {
     const apercu = document.getElementById(liste.dataset.apercu);
@@ -291,4 +357,5 @@ gererClavier();
 gererConfirmation();
 gererEchap();
 gererTableaux();
+gererTableauDeBord();
 gererFormulaires();

@@ -10,7 +10,8 @@
 const RACINE = '../';
 
 //Lance la connexion avec la base de données et charge les fonctions du site
-include "../connection.php";
+require_once __DIR__ . '/session.php';
+require_once __DIR__ . '/../connection.php';
 include "../fonction.php";
 
 //Paramétrage permettant de savoir sur quelle page on doit aller
@@ -63,23 +64,85 @@ $titre = match ($id) {
 	<body class="maitresse">
 		<div id="application">
 			<header id="bandeau">
-				<p class="date"><?php echo "Le " . jourdate_fr(date('Y-m-d-w')); ?></p>
-				<?php
-				/* Bouton « étape précédente » : même style et même touche Échap que la partie élève */
-				if ($precedent != '') {
-					echo '<a class="precedent" href="' . h($precedent) . '" title="Revenir à l\'étape d\'avant">◀</a>';
-				}
-				?>
-				<a class="accueil" href="?" title="Accueil de la maîtresse"><img src="../images/accueil.png" alt="Accueil"></a>
+				<div class="identite">
+					<img class="logo" src="../images/icone.png" alt="Logo">
+					<div class="nom-app">
+						<h1 class="titre">Bibliothèque <span>CP</span></h1>
+						<p class="sous-titre">En avant les histoires !</p>
+					</div>
+				</div>
+
+				<div class="navigation">
+					<p class="date"><?php echo "Le " . jourdate_fr(date('Y-m-d-w')); ?></p>
+					<div class="boutons-navigation">
+						<?php if (isset($_SESSION['maitresse'])) { ?>
+							<form method="post" action="deconnexion.php">
+								<button class="deconnexion" type="submit">
+									<svg aria-hidden="true"><use href="../images/tableau-de-bord.svg#sortie"/></svg>
+									Déconnexion
+								</button>
+							</form>
+						<?php } else { ?>
+							<a class="lien-eleves" href="../">
+								<img src="../images/eleve.png" alt="">
+								Partie élèves
+							</a>
+						<?php } ?>
+						<!-- Étape précédente -->
+						<?php
+						$precedent = etape_precedente($id, $el, $li);
+						if ($precedent != '') {
+							echo '<a class="precedent" href="' . h($precedent) . '" title="Revenir à l\'étape d\'avant"><img src="../images/precedent.png" alt="Précédent"></a>';
+						}
+						?>
+						<!-- Retour à l'accueil -->
+						<a class="accueil" href="?" title="Retour à l'accueil">
+							<img src="../images/accueil.png" alt="Accueil">
+						</a>
+					</div>
+				</div>
 			</header>
-			<!-- Barre de navigation de la maîtresse -->
-			<nav id="etapes" class="barre-maitresse" aria-label="Navigation">
-				<span class="espace">👩‍🏫 Espace de la maîtresse</span>
-				<a class="vers-eleves" href="../">Partie élèves ›</a>
-			</nav>
+			<?php if (isset($_SESSION['maitresse'])) {
+				require __DIR__ . '/tableau-de-bord.php';
+			} else { ?>
 			<main id="contenu">
-				<h1 class="titre-page">Page de la maîtresse : en développement</h1>
+					<form class="connexion-maitresse" action="connexion.php" method="post" aria-labelledby="titre-connexion">
+						<div class="cadenas"><img src="../images/lock.png" alt=""></div>
+						<h2 id="titre-connexion">Espace de la maîtresse</h2>
+						<p>Connectez-vous pour gérer la bibliothèque.</p>
+						<?php if (!empty($erreur)) { ?>
+							<div role="alert" class="erreur-connexion" tabindex="-1" autofocus>
+								<div>
+									<strong><?= h($erreur) ?></strong>
+									Vérifiez votre identifiant, puis ressaisissez votre mot de passe en respectant les majuscules et les minuscules.
+								</div>
+							</div>
+						<?php } ?>
+						<label for="login">Identifiant</label>
+						<div class="champ">
+							<img src="../images/user.png" alt="">
+							<input id="login" name="login" autocomplete="username" placeholder="Votre identifiant" value="<?= h($login ?? '') ?>" required>
+						</div>
+						<label for="mdp">Mot de passe</label>
+						<div class="champ">
+							<img src="../images/lock.png" alt="">
+							<input type="password" id="mdp" name="mdp" autocomplete="current-password" placeholder="Votre mot de passe" required>
+							<button type="button" class="voir-mdp" aria-controls="mdp" aria-label="Afficher le mot de passe" aria-pressed="false" hidden>
+								<?php if (is_file(__DIR__ . '/../images/eye.png')) { ?>
+									<img src="../images/eye.png" alt="">
+								<?php } else { ?>
+									<svg viewBox="0 0 24 24" aria-hidden="true">
+										<path d="M1 12Q12 -3 23 12Q12 27 1 12Z"/>
+										<circle cx="12" cy="12" r="3"/>
+										<path class="barre" d="M3 3L21 21"/>
+									</svg>
+								<?php } ?>
+							</button>
+						</div>
+						<button type="submit">Se connecter <img src="../images/suivant.png" alt=""></button>
+					</form>
 			</main>
+			<?php } ?>
 		</div>
 	</body>
 </html>

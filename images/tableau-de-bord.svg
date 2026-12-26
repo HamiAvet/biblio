@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="eleves" viewBox="0 0 24 24">
+    <circle cx="9" cy="7" r="3.3"/><circle cx="18" cy="8" r="2.5"/>
+    <path d="M1 20v-1a8 6 0 0 1 16 0v1q-8 3-16 0Zm16-7q6 0 6 6l-3 1"/>
+  </symbol>
+  <symbol id="groupe" viewBox="0 0 24 24">
+    <g fill="currentColor" stroke="none">
+      <circle cx="12" cy="7" r="3.5"/><circle cx="4" cy="10" r="2.6"/><circle cx="20" cy="10" r="2.6"/>
+      <path d="M5.5 19a6.5 6.5 0 0 1 13 0q-6.5 3-13 0ZM0 18q0-6 6-4-2 2-2 5Zm24 0q0-6-6-4 2 2 2 5Z"/>
+    </g>
+  </symbol>
+  <symbol id="livre" viewBox="0 0 24 24">
+    <path d="M12 6Q7 2 1.5 5v15Q7 17 12 21q5-4 10.5-1V5Q17 2 12 6v15"/>
+  </symbol>
+  <symbol id="pile" viewBox="0 0 24 24">
+    <path d="m2 7 10-4 10 4-10 4L2 7v5l10 4 10-4m-1-4v4M3 13l-1 1v4l10 4 10-4m-1-5v4"/>
+  </symbol>
+  <symbol id="heure" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+  </symbol>
+  <symbol id="ecole" viewBox="0 0 24 24">
+    <path d="M2 22V10h5m10 0h5v12H2m5 0V10l5-4 5 4v12m-7 0v-6h4v6M12 6V1l5 2-5 1"/><circle cx="12" cy="11" r=".7"/>
+  </symbol>
+  <symbol id="enfant" viewBox="0 0 24 24">
+    <path d="M3 11a9 9 0 0 1 18 0c3 0 3 4 0 4a9.5 9.5 0 0 1-18 0c-3 0-3-4 0-4Zm1-1 4-4q5 4 12 3M9 12v.4m6-.4v.4m-6 3.1q3 3.5 6 0"/>
+  </symbol>
+  <symbol id="gestion" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="3.5"/>
+    <path d="M10 1h4l.6 3 1.5.6L19 3l2 2-1.6 2.9.6 1.5 3 .6v4l-3 .6-.6 1.5L21 19l-2 2-2.9-1.6-1.5.6-.6 3h-4l-.6-3-1.5-.6L5 21l-2-2 1.6-2.9-.6-1.5-3-.6v-4l3-.6.6-1.5L3 5l2-2 2.9 1.6L9.4 4Z"/>
+  </symbol>
+  <symbol id="recherche" viewBox="0 0 24 24">
+    <circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/>
+  </symbol>
+  <symbol id="accueil" viewBox="0 0 24 24">
+    <path d="m1 12 11-10 11 10M4 10v12h16V10M10 22v-8h4v8"/>
+  </symbol>
+  <symbol id="sortie" viewBox="0 0 24 24">
+    <path d="M15 7V2H2v20h13v-5M9 12h14m-5-5 5 5-5 5"/>
+  </symbol>
+</svg>

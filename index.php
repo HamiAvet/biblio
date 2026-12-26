@@ -48,7 +48,7 @@ $li = (int) ($_GET['li'] ?? 0);
 					<!-- Espace maîtresse -->
 					<a class="lien-maitresse" href="maitresse/">
 						<img src="images/maitresse.png" alt="">
-						Maîtresse
+						Partie maîtresse
 					</a>
 
 					<!-- Étape précédente -->
