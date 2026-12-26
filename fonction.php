@@ -6,6 +6,11 @@
 /* Nombre maximum de livres qu'un élève peut avoir en même temps */
 const MAX_EMPRUNTS = 3;
 
+function icone_bureau(string $nom): void
+{
+    echo '<svg aria-hidden="true"><use href="' . racine() . 'images/tableau-de-bord.svg#' . h($nom) . '"/></svg>';
+}
+
 /* Fonction donnant le mois en français (1 => janvier)
  * match est une nouveauté de PHP 8 : il remplace un switch et renvoie directement une valeur */
 function mois_fr($mois)

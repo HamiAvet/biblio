@@ -207,14 +207,17 @@ function gererEchap() {
 /* ---------------------------------------------------------------------
    7. Espace maîtresse : tableaux avec recherche et tri
    --------------------------------------------------------------------- */
+function normaliser(texte) {
+  return texte.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
 function gererTableauDeBord() {
-  const bureau = document.querySelector('.bureau');
+  const bureau = document.querySelector('.bureau:not(.historique)');
   if (!bureau) return;
 
   const champ = bureau.querySelector('.outils-emprunts input');
   const filtres = bureau.querySelectorAll('[data-filtre]');
   const aucun = bureau.querySelector('.aucun-emprunt');
-  const normaliser = texte => texte.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const emprunts = [...bureau.querySelectorAll('.apercu-emprunts tbody tr')].map(ligne => ({
     ligne,
     texte: normaliser(ligne.cells[0].textContent + ' ' + ligne.cells[1].textContent),
@@ -248,12 +251,91 @@ function gererTableauDeBord() {
   const info = document.createElement('p');
   info.className = 'info-maquette';
   info.setAttribute('role', 'status');
-  bureau.querySelectorAll('.voir-emprunts, .consultations button, .gestion-bureau button').forEach(bouton => {
+  bureau.querySelectorAll('.consultations button, .gestion-bureau button').forEach(bouton => {
     bouton.addEventListener('click', () => {
       bouton.closest('section').append(info);
       info.textContent = 'Cette action n’est pas encore disponible dans la maquette.';
     });
   });
+}
+
+function gererHistorique() {
+  const zone = document.querySelector('.historique');
+  if (!zone) return;
+  const champ = zone.querySelector('input');
+  const periode = zone.querySelector('.periode');
+  const taille = zone.querySelector('.taille-page');
+  const filtres = zone.querySelectorAll('button[data-statut]');
+  const entetes = zone.querySelectorAll('th');
+  const corps = zone.querySelector('tbody');
+  const navigation = zone.querySelector('nav');
+  const ordre = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
+  const prets = [...corps.rows].map(ligne => {
+    const valeurs = [...ligne.cells].map(cellule => cellule.dataset.date ?? cellule.textContent.trim());
+    return { ligne, valeurs, texte: normaliser(valeurs[0] + ' ' + valeurs[1]) };
+  });
+  let statut = '';
+  let colonne = -1;
+  let sens = 1;
+
+  function afficher(page = 1) {
+    const recherche = normaliser(champ.value);
+    const resultats = prets.filter(({ ligne, valeurs, texte }) =>
+      (!statut || ligne.dataset.statut === statut) &&
+      valeurs[2].startsWith(periode.value) && texte.includes(recherche)
+    );
+    if (colonne >= 0) {
+      resultats.sort((a, b) => sens * ordre.compare(a.valeurs[colonne], b.valeurs[colonne]));
+    }
+
+    const total = resultats.length;
+    const limite = Number(taille.value);
+    const debut = (page - 1) * limite;
+    const fin = Math.min(debut + limite, total);
+    corps.replaceChildren(...resultats.slice(debut, fin).map(pret => pret.ligne));
+    zone.querySelector('[role="status"]').textContent = total + (total === 1 ? ' résultat' : ' résultats');
+    zone.querySelector('.aucun-emprunt').hidden = total !== 0;
+    zone.querySelector('.plage-prets').textContent = total ? `${debut + 1} à ${fin} sur ${total}` : '';
+
+    const pages = Math.ceil(total / limite);
+    const focus = navigation.contains(document.activeElement);
+    navigation.replaceChildren();
+    if (pages <= 1) return;
+    function boutonPage(texte, cible, nom) {
+      const bouton = document.createElement('button');
+      bouton.type = 'button';
+      bouton.textContent = texte;
+      bouton.setAttribute('aria-label', nom);
+      bouton.disabled = cible < 1 || cible > pages;
+      if (cible === page) bouton.setAttribute('aria-current', 'page');
+      bouton.addEventListener('click', () => afficher(cible));
+      navigation.append(bouton);
+    }
+    boutonPage('‹', page - 1, 'Page précédente');
+    const premier = Math.max(1, Math.min(page - 2, pages - 4));
+    for (let n = premier; n <= Math.min(pages, premier + 4); n++) {
+      boutonPage(n, n, 'Page ' + n);
+    }
+    boutonPage('›', page + 1, 'Page suivante');
+    if (focus) navigation.querySelector('[aria-current]').focus({ preventScroll: true });
+  }
+
+  champ.addEventListener('input', () => afficher());
+  periode.addEventListener('change', () => afficher());
+  taille.addEventListener('change', () => afficher());
+  filtres.forEach(bouton => bouton.addEventListener('click', () => {
+    statut = bouton.dataset.statut;
+    filtres.forEach(filtre => filtre.setAttribute('aria-pressed', String(filtre === bouton)));
+    afficher();
+  }));
+  entetes.forEach((entete, index) => entete.querySelector('button').addEventListener('click', () => {
+    sens = colonne === index ? -sens : 1;
+    colonne = index;
+    entetes.forEach(th => th.removeAttribute('aria-sort'));
+    entete.setAttribute('aria-sort', sens === 1 ? 'ascending' : 'descending');
+    afficher();
+  }));
+  afficher();
 }
 
 function gererTableaux() {
@@ -358,4 +440,5 @@ gererConfirmation();
 gererEchap();
 gererTableaux();
 gererTableauDeBord();
+gererHistorique();
 gererFormulaires();

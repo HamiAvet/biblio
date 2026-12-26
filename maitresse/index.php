@@ -16,7 +16,7 @@ include "../fonction.php";
 
 //Paramétrage permettant de savoir sur quelle page on doit aller
 //id => donne la page à afficher
-//		1 à 4   : consultation
+//		1 à 5   : consultation
 //		10 à 13 : ajout / suppression
 //el => donne l'id de l'élève (IdELEVE)
 //li => donne l'id du livre (IdLIVRE)
@@ -42,6 +42,7 @@ $titre = match ($id) {
     2  => 'Livres empruntés par un élève',
     3  => 'Élèves qui ont emprunté un livre',
     4  => "Livres qui ne sont pas à l'école",
+    5  => 'Tous les emprunts',
     10 => 'Ajouter un élève',
     11 => 'Supprimer un élève',
     12 => 'Ajouter un livre',
@@ -103,7 +104,7 @@ $titre = match ($id) {
 				</div>
 			</header>
 			<?php if (isset($_SESSION['maitresse'])) {
-				require __DIR__ . '/tableau-de-bord.php';
+				require __DIR__ . ($id === 5 ? '/emprunts.php' : '/tableau-de-bord.php');
 			} else { ?>
 			<main id="contenu">
 					<form class="connexion-maitresse" action="connexion.php" method="post" aria-labelledby="titre-connexion">

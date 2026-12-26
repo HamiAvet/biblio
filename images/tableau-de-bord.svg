@@ -34,6 +34,12 @@
   <symbol id="accueil" viewBox="0 0 24 24">
     <path d="m1 12 11-10 11 10M4 10v12h16V10M10 22v-8h4v8"/>
   </symbol>
+  <symbol id="calendrier" viewBox="0 0 24 24">
+    <rect x="2" y="4" width="20" height="18" rx="2"/><path d="M7 2v5m10-5v5M2 10h20"/>
+  </symbol>
+  <symbol id="rendu" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/>
+  </symbol>
   <symbol id="sortie" viewBox="0 0 24 24">
     <path d="M15 7V2H2v20h13v-5M9 12h14m-5-5 5 5-5 5"/>
   </symbol>

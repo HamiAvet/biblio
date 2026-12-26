@@ -843,7 +843,7 @@ body.maitresse {
 	stroke-linecap: round;
 	stroke-linejoin: round;
 }
-.bureau button {
+.bureau button, .bureau .voir-emprunts {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -993,12 +993,13 @@ body.maitresse {
 .apercu-emprunts .en-retard { display: inline-block; padding: .25em .9em; border-radius: .7em; background: #ffe0e0; color: #cc131b; font-weight: 700; }
 .bureau .voir-emprunts {
 	margin-top: .8em;
+	transition: color .18s, transform .18s;
 	padding: 0;
 	color: var(--turquoise);
 	background: none;
 	font-size: 1.15em;
 }
-.bureau .voir-emprunts:hover { box-shadow: none; color: var(--vert); }
+.bureau .voir-emprunts:hover { transform: translateY(-2px); color: var(--vert); }
 .voir-emprunts [aria-hidden] { font-size: 1.4em; transition: transform .18s ease; }
 .voir-emprunts:is(:hover, :focus-visible) [aria-hidden] { transform: translateX(4px); }
 .consultations h2 { margin-bottom: .35em; }
@@ -1060,6 +1061,94 @@ body.maitresse {
 	.emprunteur img { display: none; }
 	.gestion-bureau div { grid-template-columns: repeat(3, 1fr); }
 	.gestion-bureau h3 { grid-column: 1 / -1; }
+}
+
+/* Historique des emprunts */
+.historique h1 { margin: .15em 0 .45em; text-align: left; }
+.historique .panneau { padding: 1em; font-size: 1.12em; }
+.historique .outils-emprunts { margin: 0 0 .95em; gap: 1em; }
+.historique .outils-emprunts label { margin: 0; width: 49%; gap: .55em; }
+.historique .outils-emprunts label:last-child { width: 27%; min-width: 14em; color: #5c6378; cursor: pointer; }
+.historique select {
+	background: white;
+	color: #111835;
+	font: inherit;
+	padding: .45em .65em;
+	border: 1px solid #aeb9d5;
+	border-radius: .55em;
+	cursor: pointer;
+}
+.historique .periode { border: 0; outline: none; width: 100%; padding-inline: 0; }
+.filtres-statut, .historique footer, .historique nav {
+	display: flex;
+	align-items: center;
+	gap: .7em;
+	flex-wrap: wrap;
+}
+.filtres-statut { margin-bottom: 1em; }
+.filtres-statut strong { margin-left: auto; font-weight: 600; }
+.filtres-statut button, .historique nav button {
+	background: #fff;
+	border: 1px solid #c5cee3;
+	font-weight: 600;
+	padding: .45em .6em;
+	min-width: 7em;
+}
+.filtres-statut [aria-pressed="true"], .historique nav [aria-current] {
+	background: #008779;
+	border-color: #008779;
+	color: white;
+}
+.liste-prets { overflow-x: auto; border: 1px solid #d5e5f8; border-radius: .65em; }
+.liste-prets table { width: 100%; min-width: 930px; border-spacing: 0; text-align: center; }
+.liste-prets th { background: #e2effc; white-space: nowrap; padding: .2em .35em; }
+.liste-prets th button { background: none; border-radius: .35em; padding: .4em .25em; }
+.liste-prets th button:hover { transform: none; box-shadow: none; background: #d3e6fb; }
+.liste-prets th span { display: grid; gap: 3px; }
+.liste-prets th span::before, .liste-prets th span::after {
+	content: "";
+	border-inline: .3em solid transparent;
+	border-bottom: .32em solid #8892a4;
+}
+.liste-prets th span::after { transform: rotate(180deg); }
+.liste-prets [aria-sort="ascending"] span::before,
+.liste-prets [aria-sort="descending"] span::after { border-bottom-color: var(--vert); }
+.liste-prets td { padding: .22em .65em; color: #131834; }
+.liste-prets tr + tr td { border-top: 1px solid #e1ebf7; }
+.liste-prets tbody tr:hover { background: #f5faff; }
+.liste-prets :is(td,th):nth-child(-n+2) { text-align: left; padding-left: .85em; }
+.liste-prets td:first-child { width: 21%; font-weight: 650; }
+.liste-prets td:nth-child(2) { width: 26%; }
+.liste-prets .emprunteur, .livre-pret { display: flex; align-items: center; gap: .85em; overflow-wrap: anywhere; }
+.liste-prets .emprunteur img, .livre-pret img { width: 3.1em; height: 3.1em; flex: none; }
+.livre-pret img { border-radius: .25em; object-fit: contain; }
+.statut-pret {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 8.3em;
+	padding: .35em .4em;
+	gap: .6em;
+	border-radius: .55em;
+	font-weight: 700;
+	white-space: nowrap;
+}
+.statut-pret.retard { color: #bd101d; background: #ffe0e8; }
+.statut-pret.cours { color: #a63e00; background: #fff0d6; }
+.statut-pret.rendu { color: #076e30; background: #d2fce0; }
+.historique footer { margin-top: 1.15em; gap: 1.4em; }
+.historique nav { margin-left: auto; gap: .4em; }
+.historique nav button { min-width: 2.3em; font-weight: 500; }
+.historique nav button:disabled { cursor: default; opacity: .45; box-shadow: none; transform: none; }
+@media (max-width: 760px) {
+	.historique .panneau { padding: .7em; font-size: 1em; }
+	.historique .outils-emprunts { flex-direction: column; gap: .65em; }
+	.historique .outils-emprunts label, .historique .outils-emprunts label:last-child { width: 100%; min-width: 0; min-height: 2.7em; }
+	.filtres-statut { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5em; }
+	.filtres-statut strong { grid-column: 1 / -1; }
+	.historique footer { justify-content: space-between; gap: .7em; }
+	.historique nav { width: 100%; justify-content: center; gap: .25em; }
+	.historique nav button { min-width: 2em; padding: .45em .3em; }
 }
 
 /* Connexion de la maîtresse */

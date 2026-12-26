@@ -29,10 +29,6 @@ $consultations = [
     'livre' => 'Liste des élèves qui ont emprunté un livre',
     'ecole' => 'Liste des livres qui ne sont pas à l’école',
 ];
-function icone_bureau(string $nom): void
-{
-    echo '<svg aria-hidden="true"><use href="../images/tableau-de-bord.svg#' . h($nom) . '"/></svg>';
-}
 ?>
 <div class="bureau">
     <main id="contenu">
@@ -74,9 +70,9 @@ function icone_bureau(string $nom): void
                 <p class="aucun-emprunt" role="status" <?= $emprunts ? 'hidden' : '' ?>>
                     <?= $emprunts ? 'Aucun emprunt ne correspond à ces critères.' : 'Aucun emprunt en cours.' ?>
                 </p>
-                <button type="button" class="voir-emprunts">
+                <a href="?id=5" class="voir-emprunts">
                     <span>Voir tous les emprunts</span> <span aria-hidden="true">→</span>
-                </button>
+                </a>
             </section>
             <section class="panneau consultations">
                 <h2><?php icone_bureau('pile'); ?>Consulter</h2>
