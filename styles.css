@@ -256,7 +256,8 @@ body {
 }
 #etapes .indicateur {
     width: 65%;
-    height: 5px;
+    height: 2px;
+    padding: 0;
     background: #E2E8F0;
     border-radius: 999px;
 }
@@ -1855,6 +1856,7 @@ html.js .tableau tbody tr {
 
 /* Messages de réussite et d'information */
 .message.succes {
+	text-align: center;
 	background: #e6f5f2;
 	color: var(--vert);
 	animation: pop 0.3s ease-out;
