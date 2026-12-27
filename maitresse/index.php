@@ -17,38 +17,43 @@ include "../fonction.php";
 //Paramétrage permettant de savoir sur quelle page on doit aller
 //id => donne la page à afficher
 //		1 à 5   : consultation
-//		10 à 13 : ajout / suppression
+//		10 à 15 : gestion des élèves et des livres
 //el => donne l'id de l'élève (IdELEVE)
 //li => donne l'id du livre (IdLIVRE)
 $id = (int) ($_GET['id'] ?? 0);
 $el = (int) ($_GET['el'] ?? 0);
 $li = (int) ($_GET['li'] ?? 0);
 
-/* Adresse de l'étape précédente (bouton ◀ du bandeau)
- *   accueil (id = 0)                     => pas de bouton
- *   liste, choix ou formulaire (el = li = 0) => accueil de la maîtresse
- *   résultat (el ou li donné)            => la liste ou le formulaire de la même page */
-if ($id == 0) {
-    $precedent = '';
-} elseif ($el == 0 && $li == 0) {
-    $precedent = '?';
-} else {
-    $precedent = '?id=' . $id;
-}
+$precedent = match ($id) {
+    2 => '?',
+    5 => $el > 0 ? '?id=2&el=' . $el : '?',
+    11, 14 => $el ? '?id=' . $id : '?',
+    13, 15 => $li ? '?id=' . $id : '?',
+    default => etape_precedente($id, $el, $li),
+};
 
 /* Titre affiché en haut de chaque page (match : PHP 8) */
 $titre = match ($id) {
-    1  => 'Livres empruntés par la classe',
-    2  => 'Livres empruntés par un élève',
-    3  => 'Élèves qui ont emprunté un livre',
-    4  => "Livres qui ne sont pas à l'école",
-    5  => 'Tous les emprunts',
+    1  => 'Liste des livres empruntés par la classe',
+    2  => 'Liste des livres empruntés par un élève',
+    3  => 'Liste des élèves qui ont emprunté un livre',
+    4  => 'Tous les livres',
+    5  => $el > 0 ? 'Historique des emprunts de l’élève' : 'Tous les emprunts',
     10 => 'Ajouter un élève',
     11 => 'Supprimer un élève',
     12 => 'Ajouter un livre',
     13 => 'Retirer un livre',
+    14 => 'Modifier un élève',
+    15 => 'Modifier un livre',
     default => 'Espace de la maîtresse',
 };
+
+if (isset($_SESSION['maitresse']) && in_array($id, [10, 11, 14], true)) {
+    require __DIR__ . '/gestion-eleves.php';
+}
+if (isset($_SESSION['maitresse']) && in_array($id, [12, 13, 15], true)) {
+    require __DIR__ . '/gestion-livres.php';
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -91,7 +96,6 @@ $titre = match ($id) {
 						<?php } ?>
 						<!-- Étape précédente -->
 						<?php
-						$precedent = etape_precedente($id, $el, $li);
 						if ($precedent != '') {
 							echo '<a class="precedent" href="' . h($precedent) . '" title="Revenir à l\'étape d\'avant"><img src="../images/precedent.png" alt="Précédent"></a>';
 						}
@@ -104,7 +108,17 @@ $titre = match ($id) {
 				</div>
 			</header>
 			<?php if (isset($_SESSION['maitresse'])) {
-				require __DIR__ . ($id === 5 ? '/emprunts.php' : '/tableau-de-bord.php');
+				$page = match ($id) {
+					1 => 'livres-empruntes-par-classe.php',
+					2 => 'livres-empruntes-par-eleve.php',
+					3 => 'eleves-ayant-emprunte-livre.php',
+					4 => 'tous-livres.php',
+					5 => $el > 0 ? 'historique-eleve.php' : 'emprunts.php',
+					10, 11, 14 => 'formulaire-eleve.php',
+					12, 13, 15 => 'formulaire-livre.php',
+					default => 'tableau-de-bord.php',
+				};
+				require __DIR__ . '/' . $page;
 			} else { ?>
 			<main id="contenu">
 					<form class="connexion-maitresse" action="connexion.php" method="post" aria-labelledby="titre-connexion">

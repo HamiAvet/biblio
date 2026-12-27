@@ -23,16 +23,11 @@ $indicateurs = [
     ['pile', 'Emprunts en cours', count($emprunts)],
     ['heure', 'Retards', array_sum(array_column($emprunts, 'enRetard'))],
 ];
-$consultations = [
-    'pile' => 'Liste des livres empruntés par la classe',
-    'enfant' => 'Liste des livres empruntés par un élève',
-    'livre' => 'Liste des élèves qui ont emprunté un livre',
-    'ecole' => 'Liste des livres qui ne sont pas à l’école',
-];
 ?>
 <div class="bureau">
     <main id="contenu">
         <h1>Espace de la maîtresse</h1>
+        <?php afficher_message(); ?>
         <dl class="indicateurs">
             <?php foreach ($indicateurs as [$icone, $libelle, $nombre]) { ?>
                 <div class="indicateur panneau">
@@ -76,20 +71,25 @@ $consultations = [
             </section>
             <section class="panneau consultations">
                 <h2><?php icone_bureau('pile'); ?>Consulter</h2>
-                <?php foreach ($consultations as $icone => $texte) { ?>
-                    <button type="button"><?php icone_bureau($icone); ?><?= h($texte) ?></button>
-                <?php } ?>
+                <a href="?id=1"><?php icone_bureau('pile'); ?>Liste des livres empruntés par la classe</a>
+                <a href="?id=2"><?php icone_bureau('enfant'); ?>Liste des livres empruntés par un élève</a>
+                <a href="?id=3"><?php icone_bureau('livre'); ?>Liste des élèves qui ont emprunté un livre</a>
+                <a href="?id=4"><?php icone_bureau('pile'); ?>Tous les livres</a>
             </section>
             <section class="panneau gestion-bureau">
                 <h2><?php icone_bureau('gestion'); ?>Gestion</h2>
-                <?php foreach ([['eleves', 'Élèves', 'Supprimer'], ['livre', 'Livres', 'Retirer']] as [$icone, $type, $action]) { ?>
-                    <div>
-                        <h3><?php icone_bureau($icone); ?><?= h($type) ?></h3>
-                        <button type="button" class="actif">Ajouter</button>
-                        <button type="button">Modifier</button>
-                        <button type="button"><?= h($action) ?></button>
-                    </div>
-                <?php } ?>
+                <div>
+                    <h3><?php icone_bureau('eleves'); ?>Élèves</h3>
+                    <a href="?id=10" class="actif">Ajouter</a>
+                    <a href="?id=14">Modifier</a>
+                    <a href="?id=11">Supprimer</a>
+                </div>
+                <div>
+                    <h3><?php icone_bureau('livre'); ?>Livres</h3>
+                    <a href="?id=12" class="actif">Ajouter</a>
+                    <a href="?id=15">Modifier</a>
+                    <a href="?id=13">Retirer</a>
+                </div>
             </section>
         </div>
     </main>

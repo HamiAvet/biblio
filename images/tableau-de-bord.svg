@@ -40,6 +40,15 @@
   <symbol id="rendu" viewBox="0 0 24 24">
     <circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/>
   </symbol>
+  <symbol id="lecteur" viewBox="0 0 24 24">
+    <circle cx="12" cy="7" r="4.5"/><path d="M3 22v-2a9 6 0 0 1 18 0v2Z"/>
+  </symbol>
+  <symbol id="disponible" viewBox="0 0 24 24">
+    <path d="m3 13 6 6L21 5" stroke-width="3"/>
+  </symbol>
+  <symbol id="historique" viewBox="0 0 24 24">
+    <path d="M3 11a9 9 0 1 1 2 7M1 8l2 4 4-3m5-2v5l4 2"/>
+  </symbol>
   <symbol id="sortie" viewBox="0 0 24 24">
     <path d="M15 7V2H2v20h13v-5M9 12h14m-5-5 5 5-5 5"/>
   </symbol>

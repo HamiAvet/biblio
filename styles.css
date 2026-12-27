@@ -843,7 +843,7 @@ body.maitresse {
 	stroke-linecap: round;
 	stroke-linejoin: round;
 }
-.bureau button, .bureau .voir-emprunts {
+.bureau button, .bureau .voir-emprunts, .consultations a, .gestion-bureau a {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -947,28 +947,28 @@ body.maitresse {
 	border: 0;
 	outline: none;
 }
-.bureau button.actif, .outils-emprunts button[aria-pressed="true"] {
+.bureau :is(button,a).actif, .outils-emprunts button[aria-pressed="true"] {
 	color: white;
 	background: var(--turquoise);
 	border-color: transparent;
 	font-weight: 600;
 }
-.bureau button {
+.bureau button, .consultations a, .gestion-bureau a {
 	cursor: pointer;
 	transition: transform .16s, box-shadow .16s, background-color .16s, filter .16s;
 }
-.bureau button:focus-visible { outline: 3px solid var(--bleu); outline-offset: 3px; }
-.bureau button:hover {
+.bureau :is(button,a):focus-visible { outline: 3px solid var(--bleu); outline-offset: 3px; }
+.bureau button:hover, .consultations a:hover, .gestion-bureau a:hover {
 	transform: translateY(-2px);
 	box-shadow: 0 4px 9px #13294a20;
 	filter: brightness(.94);
 }
-.consultations button:hover, .outils-emprunts button[aria-pressed="false"]:hover {
+.consultations :is(button,a):hover, .outils-emprunts button[aria-pressed="false"]:hover {
 	background: #e6faf5;
 	border-color: var(--turquoise);
 }
 .bureau button:active { transform: scale(.97); box-shadow: none; }
-.aucun-emprunt, .bureau .info-maquette { color: #475569; text-align: center; margin: .8em 0; }
+.aucun-emprunt { color: #475569; text-align: center; margin: .8em 0; }
 .apercu-emprunts table {
 	width: 100%;
 	border: 1px solid #d6e5f7;
@@ -1000,10 +1000,10 @@ body.maitresse {
 	font-size: 1.15em;
 }
 .bureau .voir-emprunts:hover { transform: translateY(-2px); color: var(--vert); }
-.voir-emprunts [aria-hidden] { font-size: 1.4em; transition: transform .18s ease; }
-.voir-emprunts:is(:hover, :focus-visible) [aria-hidden] { transform: translateX(4px); }
+.voir-emprunts span[aria-hidden] { font-size: 1.4em; transition: transform .18s ease; }
+.voir-emprunts:is(:hover, :focus-visible) span[aria-hidden] { transform: translateX(4px); }
 .consultations h2 { margin-bottom: .35em; }
-.consultations button {
+.consultations :is(button,a) {
 	width: 100%;
 	justify-content: flex-start;
 	text-align: left;
@@ -1014,8 +1014,8 @@ body.maitresse {
 	border-left: .4em solid var(--turquoise);
 	font-size: .98em;
 }
-.consultations button + button { margin-top: 12px; }
-.consultations button svg { width: 2.7em; height: 2em; background: #dbfbef; color: var(--turquoise); padding: .18em; border-radius: .5em; }
+.consultations :is(button,a) + :is(button,a) { margin-top: 12px; }
+.consultations :is(button,a) svg { width: 2.7em; height: 2em; background: #dbfbef; color: var(--turquoise); padding: .18em; border-radius: .5em; }
 .gestion-bureau h2 { margin-bottom: .6em; }
 .gestion-bureau div {
 	display: grid;
@@ -1025,8 +1025,8 @@ body.maitresse {
 	border-bottom: 1px solid #d9e7f6;
 }
 .gestion-bureau h3 { font-weight: 500; font-size: 1.2em; color: #101222; }
-.gestion-bureau button { background: #d4e9ff; color: #0c318b; padding-inline: .25em; }
-.gestion-bureau button:last-child { background: #ffdfdf; color: #c51b21; }
+.gestion-bureau :is(button,a) { background: #d4e9ff; color: #0c318b; padding-inline: .25em; }
+.gestion-bureau :is(button,a):last-child { background: #ffdfdf; color: #c51b21; }
 
 @media (max-width: 1080px) {
 	.bureau-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1150,6 +1150,336 @@ body.maitresse {
 	.historique nav { width: 100%; justify-content: center; gap: .25em; }
 	.historique nav button { min-width: 2em; padding: .45em .3em; }
 }
+
+/* Livres actuellement empruntés par la classe */
+.prets-classe h1 { font-size: clamp(1.6em, 3vw, 2.4em); margin: .4em 0; }
+.prets-classe .outils-emprunts { margin: 0 .45em 1em; gap: 1.5em; }
+.prets-classe .filtres-statut { margin: 0; }
+.prets-classe .filtres-statut button { min-width: 7.5em; padding: .55em 1.25em; }
+.prets-classe .liste-prets table { min-width: 860px; font-size: 1.1em; }
+.prets-classe .liste-prets th { padding-block: .6em; }
+.prets-classe .liste-prets td:first-child { width: 30%; }
+.prets-classe .liste-prets td:nth-child(2) { width: 23%; }
+.prets-classe .livre-pret img { width: 3.5em; height: 3.1em; }
+.prets-classe .emprunteur img { display: block; }
+.prets-classe .plage-prets { color: var(--vert); font-size: 1.1em; }
+.prets-classe nav button { font-weight: 700; }
+@media (max-width: 760px) {
+	.prets-classe .outils-emprunts { margin-inline: 0; gap: .75em; }
+	.prets-classe .filtres-statut button { min-width: 0; padding-inline: .25em; }
+	.prets-classe .plage-prets { margin: auto; }
+}
+
+/* Historique individuel */
+.historique-eleve h1 { font-size: clamp(1.6em, 3vw, 2.4em); margin: .4em 0; }
+.historique-eleve .outils-emprunts { justify-content: space-between; margin: .25em .15em 1.35em; }
+.historique-eleve .filtres-statut { margin: 0; }
+.historique-eleve .filtres-statut button {
+	display: block;
+	font-size: 1.08em;
+	padding: .62em .95em;
+	white-space: nowrap;
+}
+.historique-eleve .outils-emprunts label:last-child { width: 30%; color: #091650; }
+.historique-eleve .liste-prets table { min-width: 820px; font-size: 1.18em; }
+.historique-eleve .liste-prets th { padding-block: .6em; }
+.historique-eleve .liste-prets td { padding-block: .38em; }
+.historique-eleve .liste-prets td:first-child { width: 34%; }
+.historique-eleve .liste-prets :is(td,th):nth-child(2) { width: auto; text-align: center; padding-inline: .35em; }
+.historique-eleve .livre-pret img { width: 3.8em; height: 3em; }
+.historique-eleve cite { font-weight: 750; }
+@media (max-width: 1020px) {
+	.historique-eleve .outils-emprunts { flex-direction: column; }
+	.historique-eleve .outils-emprunts label:last-child { width: 100%; }
+	.historique-eleve .filtres-statut button { flex: 1; min-width: 0; padding-inline: .3em; }
+	.historique-eleve .liste-prets table { font-size: 1em; }
+}
+
+/* Catalogue de la maîtresse */
+.catalogue .outils-emprunts { margin: .25em .5em 1.4em; }
+.catalogue .outils-emprunts label { flex: 1; min-width: 16em; color: #141d50; }
+.catalogue .filtres-statut { margin: 0; }
+.catalogue .filtres-statut button { padding: .65em .9em; white-space: nowrap; }
+.grille-catalogue {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: .85em;
+}
+.fiche-catalogue {
+	display: grid;
+	grid-template-columns: 38% minmax(0, 1fr);
+	gap: .85em;
+	padding: .7em;
+	border: 1px solid #bfd4f3;
+	border-radius: .9em;
+	background: linear-gradient(125deg, #fff 60%, #f8fbff);
+}
+.fiche-catalogue img {
+	align-self: center;
+	width: 100%;
+	aspect-ratio: 4 / 5;
+	object-fit: contain;
+	border-radius: .5em;
+}
+.fiche-catalogue > div {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: .6em;
+	padding-block: .2em;
+	overflow-wrap: anywhere;
+}
+.fiche-catalogue h2 { font-size: 1.25em; line-height: 1.12; }
+.fiche-catalogue p {
+	display: flex;
+	align-items: center;
+	gap: .5em;
+	margin: 0;
+	font-size: .88em;
+	color: #151c38;
+}
+.fiche-catalogue .lecteur { font-size: 1em; font-weight: 500; }
+.fiche-catalogue .statut-pret { margin-block: auto; width: auto; padding: .42em .75em; }
+.statut-pret.disponible { color: #10651e; background: #d9fbdc; }
+.statut-pret.indisponible { color: #475569; background: #e9eef5; }
+.catalogue .plage-prets { font-size: 1.12em; }
+@media (max-width: 1050px) {
+	.grille-catalogue { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.catalogue .outils-emprunts { flex-direction: column; margin-inline: 0; }
+	.catalogue .outils-emprunts label { flex: auto; width: 100%; }
+}
+@media (max-width: 700px) {
+	.grille-catalogue { grid-template-columns: 1fr; }
+	.catalogue .filtres-statut button { min-width: 0; padding-inline: .2em; }
+	.fiche-catalogue { grid-template-columns: min(38%, 140px) minmax(0, 1fr); }
+	.catalogue .plage-prets { margin: auto; }
+}
+
+/* Historique d'un livre */
+.prets-livre h1, .prets-eleve h1 { font-size: clamp(1.6em, 3vw, 2.4em); margin: .4em 0; }
+.choix-livre {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) repeat(2, 15.5%);
+	align-items: center;
+	gap: 1em;
+	margin: .25em 0 1.5em;
+	font-size: 1.25em;
+}
+.choix-livre label { font-weight: 700; }
+.selecteur-livre {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: .85em;
+	padding: .3em 2em .3em .6em;
+	border: 1px solid #aeb9d5;
+	border-radius: .7em;
+	transition: border-color .18s, box-shadow .18s;
+}
+.selecteur-livre:is(:hover, :focus-within) {
+	border-color: var(--turquoise);
+	box-shadow: 0 0 0 3px #008e8020;
+}
+.selecteur-livre img { width: 3.4em; height: 3.4em; object-fit: contain; flex: none; }
+.selecteur-livre div { min-width: 0; flex: 1; }
+.selecteur-livre span { display: block; color: #565d6a; font-size: .88em; }
+.selecteur-livre select {
+	appearance: none;
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	display: block;
+	padding: 0 2em 1.15em 4.85em;
+	background: transparent;
+	border: none;
+	outline: none;
+	color: #111;
+	font-weight: 700;
+	font-style: italic;
+	text-overflow: ellipsis;
+}
+.selecteur-livre option { background: white; font-style: normal; font-size: .85em; }
+.selecteur-livre span { margin-top: 1.5em; }
+.selecteur-livre select:focus-visible { outline: 2px solid var(--vert); }
+.selecteur-livre::after {
+	content: "";
+	position: absolute;
+	right: .9em;
+	width: .55em;
+	height: .55em;
+	border: solid currentColor;
+	border-width: 0 3px 3px 0;
+	transform: translateY(-20%) rotate(45deg);
+	pointer-events: none;
+}
+.choix-livre strong {
+	padding: .75em .2em;
+	border-radius: .65em;
+	text-align: center;
+	color: #086428;
+	background: #d3fcde;
+}
+.choix-livre strong:last-child { color: #c00b17; background: #ffe2eb; }
+.prets-livre .liste-prets table { min-width: 820px; font-size: 1.18em; }
+.prets-livre .liste-prets th { padding-block: .62em; }
+.prets-livre .liste-prets td { padding-block: .45em; }
+.prets-livre .liste-prets td:first-child { width: 28%; }
+.prets-livre .liste-prets :is(td,th):nth-child(2) { width: auto; text-align: center; padding-inline: .35em; }
+.prets-livre .emprunteur img { display: block; width: 2.7em; height: 2.7em; }
+.prets-eleve .choix-livre { grid-template-columns: auto minmax(0, 1fr) 21% 15%; }
+.prets-eleve .selecteur-livre img {
+	width: 2.35em;
+	height: 2.35em;
+	object-fit: cover;
+	border-radius: 50%;
+}
+.prets-eleve select {
+	padding: 0 2em 0 3.65em;
+	font-weight: 500;
+	font-style: normal;
+}
+.prets-eleve .liste-prets table { min-width: 720px; font-size: 1.24em; }
+.prets-eleve .liste-prets th { padding-block: .62em; }
+.prets-eleve .liste-prets td { padding-block: .6em; }
+.prets-eleve .liste-prets td:first-child { width: 36%; }
+.prets-eleve .liste-prets :is(td,th):nth-child(2) { width: auto; text-align: center; padding-inline: .35em; }
+.prets-eleve .livre-pret img { width: 6em; height: 6em; }
+.prets-eleve cite { font-weight: 750; font-size: 1.15em; }
+.prets-eleve .voir-emprunts { margin: 1.25em 0 .4em; }
+@media (max-width: 930px) {
+	.choix-livre, .prets-eleve .choix-livre { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65em; font-size: 1.1em; }
+	.choix-livre label, .selecteur-livre { grid-column: 1 / -1; }
+	.prets-eleve .liste-prets table { font-size: 1em; }
+	.prets-eleve .choix-livre strong { display: grid; place-items: center; align-self: stretch; }
+}
+
+/* Gestion des fiches élèves */
+.gestion-fiches { --action: #007f73; --teinte: #ecfbf6; }
+.gestion-fiches.modification { --action: #205bc5; --teinte: #eef5ff; }
+.gestion-fiches.suppression { --action: #be2435; --teinte: #fff3f4; }
+.gestion-fiches h1 { font-size: clamp(1.7em, 3vw, 2.4em); margin: .55em 0; }
+.gestion-fiches .panneau { padding: clamp(14px, 2vw, 28px); font-size: 1.1em; }
+.gestion-fiches a { text-decoration: none; color: inherit; }
+.gestion-fiches h2 svg { color: var(--action); }
+.choix-fiche .outils-emprunts { margin: 0 0 1.25em; align-items: center; gap: 1.25em; }
+.choix-fiche .outils-emprunts label { flex: 1; min-height: 2.8em; }
+.choix-fiche [role="status"] { background: #d7fae6; color: #076333; padding: .65em 1em; border-radius: .65em; }
+.cartes-fiches {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+	gap: .85em;
+}
+.cartes-fiches a:not([hidden]) {
+	display: flex;
+	align-items: center;
+	gap: .85em;
+	padding: .85em;
+	border: var(--bord);
+	border-radius: .85em;
+	transition: transform .18s, background .18s, border-color .18s;
+}
+.cartes-fiches a:hover { background: var(--teinte); border-color: var(--action); transform: translateY(-2px); }
+.cartes-fiches a > img:first-child { width: 3.3em; height: 3.3em; border-radius: 50%; object-fit: cover; }
+.cartes-fiches a > span { overflow-wrap: anywhere; }
+.cartes-fiches a > :last-child { margin-left: auto; font-size: 1.4em; color: var(--action); }
+.cartes-fiches .verrou-fiche { width: .9em; opacity: .65; }
+.gestion-fiches small, .aide-fiche { display: block; color: #53617b; margin: .3em 0 0; }
+.aide-fiche { margin-top: 1.3em; }
+.formulaire-fiche {
+	max-width: 860px;
+	margin: auto;
+	display: grid;
+	grid-template-columns: 32% minmax(0, 1fr);
+	gap: 1.5em 2em;
+}
+.image-fiche {
+	background: var(--teinte);
+	border-radius: .9em;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 1.4em .5em;
+	gap: .8em;
+	text-align: center;
+}
+#portrait {
+	width: min(145px, 85%);
+	aspect-ratio: 1;
+	object-fit: cover;
+	background: white;
+	border: 5px solid white;
+	box-shadow: var(--ombre);
+	border-radius: 50%;
+}
+.import-photo {
+	position: relative;
+	overflow: hidden;
+	background: white;
+	border: 1px solid currentColor;
+	color: var(--action);
+	font-weight: 650;
+	border-radius: .6em;
+	padding: .6em .9em;
+}
+.import-photo input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.import-photo input::file-selector-button { cursor: pointer; }
+.import-photo:hover { background: var(--action); color: white; }
+.import-photo:focus-within { outline: 3px solid var(--bleu); outline-offset: 3px; }
+.formulaire-fiche input[type="checkbox"] { width: 1.15em; height: 1.15em; vertical-align: middle; accent-color: var(--action); }
+.infos-fiche { align-self: center; overflow-wrap: anywhere; }
+.champ-fiche { display: block; margin-top: 1em; font-weight: 650; }
+.champ-fiche input {
+	display: block;
+	width: 100%;
+	margin-top: .35em;
+	padding: .7em;
+	border: 1px solid #afbdd5;
+	border-radius: .55em;
+	font: inherit;
+	font-weight: 400;
+	color: var(--texte);
+}
+.champ-fiche input:focus { outline: 3px solid var(--teinte); border-color: var(--action); }
+.alerte-fiche { padding: 1em; color: #911b29; border-left: 4px solid #c72b39; background: #fff0f2; border-radius: .5em; }
+.actions-fiche {
+	grid-column: 1 / -1;
+	display: flex;
+	justify-content: flex-end;
+	gap: .75em;
+	border-top: var(--bord);
+	padding-top: 1.2em;
+}
+.actions-fiche :is(a,button) {
+	padding: .75em 1.25em;
+	border-radius: .55em;
+	background: #edf2fb;
+	font-weight: 700;
+	text-align: center;
+}
+.actions-fiche a:hover { filter: brightness(.95); }
+.actions-fiche .action-fiche { background: var(--action); color: white; }
+.actions-fiche a.action-fiche { background: var(--vert); }
+@media (max-width: 760px) {
+	.formulaire-fiche { grid-template-columns: 1fr; gap: 1em; }
+	.choix-fiche .outils-emprunts { flex-wrap: wrap; gap: .75em; }
+	.choix-fiche .outils-emprunts label { flex: 1 0 100%; order: 2; }
+	.choix-fiche h2 { font-size: 1.2em; }
+	.actions-fiche { flex-direction: column-reverse; }
+	#portrait { width: 105px; }
+}
+
+.gestion-livres .cartes-fiches { grid-template-columns: repeat(auto-fit, minmax(min(100%, 315px), 1fr)); }
+.gestion-livres .cartes-fiches a > img:first-child {
+	width: 5em;
+	height: 6em;
+	border-radius: .4em;
+	object-fit: contain;
+}
+.gestion-livres .statut-pret { margin-top: .55em; width: auto; padding: .3em .65em; font-size: .85em; }
+.gestion-livres #portrait { aspect-ratio: 4 / 5; border-radius: .6em; object-fit: contain; }
+.gestion-livres .infos-fiche { min-width: 0; }
 
 /* Connexion de la maîtresse */
 .connexion-maitresse {

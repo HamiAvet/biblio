@@ -212,7 +212,7 @@ function normaliser(texte) {
 }
 
 function gererTableauDeBord() {
-  const bureau = document.querySelector('.bureau:not(.historique)');
+  const bureau = document.querySelector('.apercu-emprunts')?.closest('.bureau');
   if (!bureau) return;
 
   const champ = bureau.querySelector('.outils-emprunts input');
@@ -247,32 +247,60 @@ function gererTableauDeBord() {
   filtres.forEach(bouton => bouton.addEventListener('click', () => choisirFiltre(bouton.dataset.filtre)));
   filtrer();
 
-  // Les écrans de consultation et de gestion restent à créer.
-  const info = document.createElement('p');
-  info.className = 'info-maquette';
-  info.setAttribute('role', 'status');
-  bureau.querySelectorAll('.consultations button, .gestion-bureau button').forEach(bouton => {
-    bouton.addEventListener('click', () => {
-      bouton.closest('section').append(info);
-      info.textContent = 'Cette action n’est pas encore disponible dans la maquette.';
-    });
-  });
 }
 
-function gererHistorique() {
-  const zone = document.querySelector('.historique');
+function gererHistoriqueEleve() {
+  const zone = document.querySelector('.historique-eleve');
+  if (!zone) return;
+  const periode = zone.querySelector('.periode');
+  const filtres = zone.querySelectorAll('button[data-statut]');
+  const lignes = zone.querySelectorAll('tbody tr');
+  let statut = '';
+
+  function actualiser() {
+    const totaux = { '': 0, cours: 0, retard: 0, rendu: 0 };
+    for (const ligne of lignes) {
+      const dansPeriode = !periode.value || ligne.dataset.mois === periode.value;
+      if (dansPeriode) {
+        totaux['']++;
+        totaux[ligne.dataset.statut]++;
+      }
+      ligne.hidden = !dansPeriode || (statut !== '' && statut !== ligne.dataset.statut);
+    }
+    for (const bouton of filtres) {
+      bouton.setAttribute('aria-pressed', String(bouton.dataset.statut === statut));
+      bouton.querySelector('span').textContent = totaux[bouton.dataset.statut];
+    }
+    zone.querySelector('.aucun-emprunt').hidden = totaux[statut] > 0;
+  }
+
+  periode.addEventListener('change', actualiser);
+  filtres.forEach(bouton => bouton.addEventListener('click', () => {
+    statut = bouton.dataset.statut;
+    actualiser();
+  }));
+  actualiser();
+}
+
+function gererListesBibliotheque() {
+  const zone = document.querySelector('.plage-prets')?.closest('.historique');
   if (!zone) return;
   const champ = zone.querySelector('input');
   const periode = zone.querySelector('.periode');
   const taille = zone.querySelector('.taille-page');
+  const compteur = zone.querySelector('[role="status"]');
+  const catalogue = zone.classList.contains('catalogue');
+  const compterLivres = catalogue || zone.classList.contains('prets-classe');
   const filtres = zone.querySelectorAll('button[data-statut]');
-  const entetes = zone.querySelectorAll('th');
-  const corps = zone.querySelector('tbody');
+  const entetes = zone.querySelectorAll('th button');
+  const corps = zone.querySelector(catalogue ? '.grille-catalogue' : 'tbody');
   const navigation = zone.querySelector('nav');
   const ordre = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
-  const prets = [...corps.rows].map(ligne => {
-    const valeurs = [...ligne.cells].map(cellule => cellule.dataset.date ?? cellule.textContent.trim());
-    return { ligne, valeurs, texte: normaliser(valeurs[0] + ' ' + valeurs[1]) };
+  const elements = [...corps.children].map(element => {
+    const valeurs = catalogue
+      ? [element.querySelector('h2').textContent, element.querySelector('.lecteur')?.textContent ?? '']
+      : [...element.cells].map(cellule => cellule.dataset.date ?? cellule.textContent.trim());
+    return { element, valeurs, texte: normaliser(valeurs[0] + ' ' + valeurs[1]) };
   });
   let statut = '';
   let colonne = -1;
@@ -280,22 +308,25 @@ function gererHistorique() {
 
   function afficher(page = 1) {
     const recherche = normaliser(champ.value);
-    const resultats = prets.filter(({ ligne, valeurs, texte }) =>
-      (!statut || ligne.dataset.statut === statut) &&
-      valeurs[2].startsWith(periode.value) && texte.includes(recherche)
+    const resultats = elements.filter(({ element, valeurs, texte }) =>
+      (!statut || element.dataset.statut === statut) &&
+      (!periode || valeurs[2].startsWith(periode.value)) && texte.includes(recherche)
     );
     if (colonne >= 0) {
       resultats.sort((a, b) => sens * ordre.compare(a.valeurs[colonne], b.valeurs[colonne]));
     }
 
     const total = resultats.length;
-    const limite = Number(taille.value);
+    const limite = taille ? Number(taille.value) : 6;
     const debut = (page - 1) * limite;
     const fin = Math.min(debut + limite, total);
-    corps.replaceChildren(...resultats.slice(debut, fin).map(pret => pret.ligne));
-    zone.querySelector('[role="status"]').textContent = total + (total === 1 ? ' résultat' : ' résultats');
+    corps.replaceChildren(...resultats.slice(debut, fin).map(item => item.element));
+    if (compteur) compteur.textContent = total + (total === 1 ? ' résultat' : ' résultats');
     zone.querySelector('.aucun-emprunt').hidden = total !== 0;
-    zone.querySelector('.plage-prets').textContent = total ? `${debut + 1} à ${fin} sur ${total}` : '';
+    const plage = total ? `${debut + 1} à ${fin} sur ${total}` : '0';
+    zone.querySelector('.plage-prets').textContent = compterLivres
+      ? plage + (total > 1 ? ' livres' : ' livre')
+      : (total ? plage : '');
 
     const pages = Math.ceil(total / limite);
     const focus = navigation.contains(document.activeElement);
@@ -312,8 +343,12 @@ function gererHistorique() {
       navigation.append(bouton);
     }
     boutonPage('‹', page - 1, 'Page précédente');
-    const premier = Math.max(1, Math.min(page - 2, pages - 4));
-    for (let n = premier; n <= Math.min(pages, premier + 4); n++) {
+    const premier = Math.max(1, Math.min(page - 1, pages - 2));
+    for (let n = 1; n <= pages; n++) {
+      if (pages > 5 && n !== 1 && n !== pages && (n < premier || n > premier + 2)) {
+        if (n === premier - 1 || n === premier + 3) navigation.append('…');
+        continue;
+      }
       boutonPage(n, n, 'Page ' + n);
     }
     boutonPage('›', page + 1, 'Page suivante');
@@ -321,18 +356,18 @@ function gererHistorique() {
   }
 
   champ.addEventListener('input', () => afficher());
-  periode.addEventListener('change', () => afficher());
-  taille.addEventListener('change', () => afficher());
+  periode?.addEventListener('change', () => afficher());
+  taille?.addEventListener('change', () => afficher());
   filtres.forEach(bouton => bouton.addEventListener('click', () => {
     statut = bouton.dataset.statut;
     filtres.forEach(filtre => filtre.setAttribute('aria-pressed', String(filtre === bouton)));
     afficher();
   }));
-  entetes.forEach((entete, index) => entete.querySelector('button').addEventListener('click', () => {
+  entetes.forEach((bouton, index) => bouton.addEventListener('click', () => {
     sens = colonne === index ? -sens : 1;
     colonne = index;
-    entetes.forEach(th => th.removeAttribute('aria-sort'));
-    entete.setAttribute('aria-sort', sens === 1 ? 'ascending' : 'descending');
+    entetes.forEach(b => b.closest('th').removeAttribute('aria-sort'));
+    bouton.closest('th').setAttribute('aria-sort', sens === 1 ? 'ascending' : 'descending');
     afficher();
   }));
   afficher();
@@ -389,7 +424,60 @@ function gererTableaux() {
 /* ---------------------------------------------------------------------
    8. Espace maîtresse : formulaires d'ajout
    --------------------------------------------------------------------- */
+function gererFiches() {
+  const liste = document.querySelector('.choix-fiche');
+  if (liste) {
+    const champ = liste.querySelector('input[type="search"]');
+    const cartes = [...liste.querySelectorAll('.cartes-fiches a')];
+    function rechercher() {
+      const terme = normaliser(champ.value);
+      let total = 0;
+      cartes.forEach(carte => {
+        carte.hidden = !normaliser(carte.querySelector('span').textContent.replace(/\s+/g, ' ')).includes(terme);
+        if (!carte.hidden) total++;
+      });
+      const unite = liste.dataset.unite || 'élève';
+      liste.querySelector('[role="status"]').textContent = total + ' ' + unite + (total > 1 ? 's' : '');
+      liste.querySelector('.aucun-emprunt').hidden = total !== 0;
+    }
+    champ.addEventListener('input', rechercher);
+    rechercher();
+  }
+
+  const photo = document.querySelector('.formulaire-fiche input[name="photo"]');
+  if (!photo) return;
+  const portrait = document.getElementById('portrait');
+  const source = portrait.getAttribute('src');
+  const retrait = photo.form.elements.retirerPhoto;
+  let url;
+  photo.addEventListener('change', () => {
+    if (url) URL.revokeObjectURL(url);
+    const fichier = photo.files[0];
+    photo.setCustomValidity(fichier && fichier.size > 2 * 1024 * 1024 ? 'Choisissez une image de 2 Mo maximum.' : '');
+    retrait.checked = false;
+    if (!photo.reportValidity()) {
+      photo.value = '';
+      photo.setCustomValidity('');
+      portrait.src = source;
+      retrait.parentElement.hidden = source === portrait.dataset.vide;
+      return;
+    }
+    url = fichier ? URL.createObjectURL(fichier) : null;
+    portrait.src = url || source;
+    retrait.parentElement.hidden = !url && source === portrait.dataset.vide;
+  });
+  retrait.addEventListener('change', () => {
+    if (url) URL.revokeObjectURL(url);
+    photo.value = '';
+    photo.setCustomValidity('');
+    portrait.src = retrait.checked ? portrait.dataset.vide : source;
+  });
+}
+
 function gererFormulaires() {
+  const choix = document.querySelector('#livre-consulte, #eleve-consulte');
+  choix?.addEventListener('change', () => choix.form.requestSubmit());
+
   const connexion = document.querySelector('.connexion-maitresse');
   const erreur = connexion?.querySelector('.erreur-connexion');
   if (erreur) {
@@ -440,5 +528,7 @@ gererConfirmation();
 gererEchap();
 gererTableaux();
 gererTableauDeBord();
-gererHistorique();
+gererListesBibliotheque();
+gererHistoriqueEleve();
 gererFormulaires();
+gererFiches();
