@@ -1,13 +1,13 @@
 <?php
 /* RETOUR - étape 1 : liste les élèves qui ont un emprunt en cours (DateRetour vide)
  * GROUP BY garde une seule carte par élève et COUNT compte ses livres en cours. */
-$SQL =  /* Sélectionne les élèves ayant encore des livres à rendre. */ "SELECT ELEVE.IdELEVE, ELEVE.NomEleve, ELEVE.PrenomEleve, ELEVE.ImageEleve,
-               COUNT(EMPRUNT.IdLIVRE) AS NbEnCours
-        FROM ELEVE
-        INNER JOIN EMPRUNT ON ELEVE.IdELEVE = EMPRUNT.IdELEVE
-        WHERE EMPRUNT.DateRetour IS NULL
-        GROUP BY ELEVE.IdELEVE, ELEVE.NomEleve, ELEVE.PrenomEleve, ELEVE.ImageEleve
-        ORDER BY ELEVE.PrenomEleve, ELEVE.NomEleve"; /* Classe les élèves par prénom puis par nom. */
+$SQL =  /* Sélectionne les élèves ayant encore des livres à rendre. */ "SELECT eleve.IdELEVE, eleve.NomEleve, eleve.PrenomEleve, eleve.ImageEleve,
+               COUNT(emprunt.IdLIVRE) AS NbEnCours
+        FROM eleve
+        INNER JOIN emprunt ON eleve.IdELEVE = emprunt.IdELEVE
+        WHERE emprunt.DateRetour IS NULL
+        GROUP BY eleve.IdELEVE, eleve.NomEleve, eleve.PrenomEleve, eleve.ImageEleve
+        ORDER BY eleve.PrenomEleve, eleve.NomEleve"; /* Classe les élèves par prénom puis par nom. */
 $Req = $bdd->query($SQL); /* Exécute le recensement des emprunteurs. */
 
 /* Création d'un tableau contenant, pour chaque élève, le lien vers l'étape suivante */

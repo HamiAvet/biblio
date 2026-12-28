@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') { /* Vérifie les identifiants unique
 
     /* 1. On cherche le compte (requête préparée : pas d'injection SQL) */
     $Req = $bdd->prepare( /* Prépare la recherche du compte et de son empreinte. */ "SELECT LoginMaitresse, MdpMaitresse
-                          FROM MAITRESSE WHERE LoginMaitresse = ?"); /* Limite la requête au compte demandé. */
+                          FROM maitresse WHERE LoginMaitresse = ?"); /* Limite la requête au compte demandé. */
     $Req->execute([$login]); /* Transmet l’identifiant séparément du SQL. */
     $compte = $Req->fetch(); /* Récupère le compte ou false s’il est absent. */
 

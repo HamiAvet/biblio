@@ -6,7 +6,7 @@ $prevue     = date('Y-m-d', strtotime('+15 days')); /* Fixe l’échéance quinz
 
 /* Vérifie que le livre est toujours disponible (CdETAT = 1)
  * Requête préparée : les valeurs sont envoyées à part avec ?, jamais collées dans le SQL */
-$Req = $bdd->prepare("SELECT CdETAT FROM LIVRE WHERE IdLIVRE = ?"); /* Prépare le contrôle de disponibilité du livre. */
+$Req = $bdd->prepare("SELECT CdETAT FROM livre WHERE IdLIVRE = ?"); /* Prépare le contrôle de disponibilité du livre. */
 $Req->execute([$li]); /* Transmet le numéro du livre à la requête. */
 $livre = $Req->fetch(); /* Lit son état actuel. */
 
@@ -17,19 +17,19 @@ if (!$livre || $livre['CdETAT'] != 1) { /* Refuse les livres absents ou indispon
 
 /* Vérifie que l'élève n'a pas déjà MAX_EMPRUNTS livres en cours
  * (la liste eleve1.php le cache déjà, mais quelqu'un peut taper l'adresse à la main) */
-$Req = $bdd->prepare("SELECT COUNT(*) FROM EMPRUNT WHERE IdELEVE = ? AND DateRetour IS NULL"); /* Compte les prêts non rendus de cet élève. */
+$Req = $bdd->prepare("SELECT COUNT(*) FROM emprunt WHERE IdELEVE = ? AND DateRetour IS NULL"); /* Compte les prêts non rendus de cet élève. */
 $Req->execute([$el]); /* Transmet le numéro de l’élève. */
 if ($Req->fetchColumn() >= MAX_EMPRUNTS) { /* Vérifie la limite d’emprunts simultanés. */
     echo '<p class="message erreur">Cet élève a déjà ' . MAX_EMPRUNTS . ' livres : il doit en rendre un avant d\'en emprunter un autre.</p>'; /* Rappelle le maximum autorisé. */
     return; /* Interrompt le prêt avant toute écriture. */
 } /* Termine le contrôle du plafond. */
 
-/* La clé primaire de EMPRUNT est (IdELEVE, IdLIVRE, DateDebut) :
+/* La clé primaire de emprunt est (IdELEVE, IdLIVRE, DateDebut) :
  * chaque emprunt est une NOUVELLE ligne, l'historique des emprunts précédents est conservé.
  * Seul cas particulier : le même élève reprend le même livre le même jour
  * (emprunté, rendu, puis repris). La clé existe déjà : on rouvre cette ligne
  * au lieu d'en créer une autre, sinon MySQL refuserait l'INSERT (doublon de clé primaire). */
-$Req = $bdd->prepare("SELECT COUNT(*) FROM EMPRUNT WHERE IdELEVE = ? AND IdLIVRE = ? AND DateDebut = ?"); /* Recherche un prêt identique commencé aujourd’hui. */
+$Req = $bdd->prepare("SELECT COUNT(*) FROM emprunt WHERE IdELEVE = ? AND IdLIVRE = ? AND DateDebut = ?"); /* Recherche un prêt identique commencé aujourd’hui. */
 $Req->execute([$el, $li, $aujourdhui]); /* Identifie le prêt par élève, livre et date. */
 $dejaAujourdhui = $Req->fetchColumn() > 0; /* Mémorise si une ligne existe déjà. */
 
@@ -40,19 +40,19 @@ try { /* Regroupe les écritures susceptibles d’échouer. */
 
     if ($dejaAujourdhui) { /* Distingue une reprise du même jour d’un nouveau prêt. */
         /* Même jour : on remet la ligne "en cours" */
-        $Req = $bdd->prepare( /* Réactive le prêt en effaçant la date de retour. */ "UPDATE EMPRUNT
+        $Req = $bdd->prepare( /* Réactive le prêt en effaçant la date de retour. */ "UPDATE emprunt
                               SET DatePrevue = ?, DateRetour = NULL
                               WHERE IdELEVE = ? AND IdLIVRE = ? AND DateDebut = ?"); /* Cible la combinaison élève, livre et date du jour. */
         $Req->execute([$prevue, $el, $li, $aujourdhui]); /* Applique la nouvelle échéance au prêt retrouvé. */
     } else { /* Traite un premier emprunt du jour. */
         /* Cas normal : un nouvel emprunt = une nouvelle ligne */
-        $Req = $bdd->prepare( /* Prépare une nouvelle ligne dans l’historique. */ "INSERT INTO EMPRUNT (IdELEVE, IdLIVRE, DateDebut, DatePrevue, DateRetour)
+        $Req = $bdd->prepare( /* Prépare une nouvelle ligne dans l’historique. */ "INSERT INTO emprunt (IdELEVE, IdLIVRE, DateDebut, DatePrevue, DateRetour)
                               VALUES (?, ?, ?, ?, NULL)"); /* Laisse la date de retour vide jusqu’à la restitution. */
         $Req->execute([$el, $li, $aujourdhui, $prevue]); /* Enregistre les identifiants et les deux dates. */
     } /* Termine le choix entre reprise et création. */
 
     /* Met à jour la table des livres pour dire que le livre est emprunté (CdETAT = 2) */
-    $Req = $bdd->prepare("UPDATE LIVRE SET CdETAT = 2 WHERE IdLIVRE = ?"); /* Marque l’exemplaire comme emprunté. */
+    $Req = $bdd->prepare("UPDATE livre SET CdETAT = 2 WHERE IdLIVRE = ?"); /* Marque l’exemplaire comme emprunté. */
     $Req->execute([$li]); /* Transmet le numéro du livre à la requête. */
 
     $bdd->commit(); /* Valide ensemble le prêt et le changement d’état. */
@@ -64,11 +64,11 @@ try { /* Regroupe les écritures susceptibles d’échouer. */
 } /* Termine le traitement de la transaction. */
 
 /* Récupère l'élève et le livre pour les afficher */
-$Req = $bdd->prepare("SELECT NomEleve, PrenomEleve, ImageEleve FROM ELEVE WHERE IdELEVE = ?"); /* Recherche l’identité et le portrait de l’emprunteur. */
+$Req = $bdd->prepare("SELECT NomEleve, PrenomEleve, ImageEleve FROM eleve WHERE IdELEVE = ?"); /* Recherche l’identité et le portrait de l’emprunteur. */
 $Req->execute([$el]); /* Transmet le numéro de l’élève. */
 $val_el = $Req->fetch(); /* Conserve la fiche de l’élève pour la confirmation. */
 
-$Req = $bdd->prepare("SELECT TitreLivre, ImageLivre FROM LIVRE WHERE IdLIVRE = ?"); /* Recherche le titre et la couverture de l’exemplaire. */
+$Req = $bdd->prepare("SELECT TitreLivre, ImageLivre FROM livre WHERE IdLIVRE = ?"); /* Recherche le titre et la couverture de l’exemplaire. */
 $Req->execute([$li]); /* Transmet le numéro du livre à la requête. */
 $val_li = $Req->fetch(); /* Conserve les informations du livre. */
 

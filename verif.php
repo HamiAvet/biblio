@@ -31,32 +31,32 @@ function ligne($bon, $texte) /* Déclare le rendu d’un résultat individuel. *
 $ok &= ligne(PHP_MAJOR_VERSION >= 8, 'version de PHP : ' . PHP_VERSION); /* Vérifie la version minimale de PHP. */
 $ok &= ligne(true, 'connexion à la base "ecole" : ' . $bdd->getAttribute(PDO::ATTR_SERVER_VERSION)); /* Confirme la connexion et indique le serveur actif. */
 
-/* Nombre de lignes attendues dans chaque table après l'import de Ecole.sql */
-foreach (['ETAT' => 3, 'ELEVE' => 27, 'LIVRE' => 36] as $table => $attendu) { /* Parcourt les tables et leurs effectifs minimaux attendus. */
+/* Nombre de lignes attendues dans chaque table après l'import de Init-Ecole-DB.sql */
+foreach (['etat' => 3, 'eleve' => 27, 'livre' => 36] as $table => $attendu) { /* Parcourt les tables et leurs effectifs minimaux attendus. */
     try { /* Isole la vérification de chaque table. */
         $nb = $bdd->query("SELECT COUNT(*) FROM $table")->fetchColumn(); /* Compte les enregistrements de la table courante. */
         $ok &= ligne($nb >= $attendu, "table $table : $nb ligne(s) ($attendu attendues)"); /* Intègre la comparaison au bilan général. */
     } catch (PDOException $e) { /* Traite un échec de lecture de la table. */
-        $ok &= ligne(false, "table $table absente : réimporte Ecole.sql"); /* Signale que les données doivent être vérifiées. */
+        $ok &= ligne(false, "table $table absente : réimporte Init-Ecole-DB.sql"); /* Signale que les données doivent être vérifiées. */
     } /* Termine le contrôle de cette table. */
 } /* Termine le parcours des tables de référence. */
 try { /* Vérifie séparément la table des prêts. */
-    $nb = $bdd->query("SELECT COUNT(*) FROM EMPRUNT")->fetchColumn(); /* Compte les emprunts enregistrés. */
-    ligne(true, "table EMPRUNT : $nb emprunt(s)"); /* Affiche ce total, même si la table est vide. */
+    $nb = $bdd->query("SELECT COUNT(*) FROM emprunt")->fetchColumn(); /* Compte les emprunts enregistrés. */
+    ligne(true, "table emprunt : $nb emprunt(s)"); /* Affiche ce total, même si la table est vide. */
 } catch (PDOException $e) { /* Traite une erreur de lecture des prêts. */
-    $ok &= ligne(false, 'table EMPRUNT absente : réimporte Ecole.sql'); /* Consigne l’échec dans le bilan. */
+    $ok &= ligne(false, 'table emprunt absente : réimporte Init-Ecole-DB.sql'); /* Consigne l’échec dans le bilan. */
 } /* Termine le contrôle des emprunts. */
 
 /* Le site utilise les états 1 (Disponible) et 2 (Emprunté) */
-$etats = $bdd->query("SELECT CdETAT FROM ETAT WHERE CdETAT IN (1, 2)")->fetchAll(PDO::FETCH_COLUMN); /* Recherche les deux états nécessaires aux prêts. */
-$ok &= ligne(count($etats) == 2, 'états 1 (Disponible) et 2 (Emprunté) présents dans ETAT'); /* Vérifie la présence des codes disponible et emprunté. */
+$etats = $bdd->query("SELECT CdETAT FROM etat WHERE CdETAT IN (1, 2)")->fetchAll(PDO::FETCH_COLUMN); /* Recherche les deux états nécessaires aux prêts. */
+$ok &= ligne(count($etats) == 2, 'états 1 (Disponible) et 2 (Emprunté) présents dans etat'); /* Vérifie la présence des codes disponible et emprunté. */
 
 /* Les clés étrangères ne fonctionnent qu'avec le moteur InnoDB */
 $moteur = $bdd->query( /* Interroge les métadonnées du moteur de stockage. */ "SELECT ENGINE FROM information_schema.TABLES
-                       WHERE TABLE_SCHEMA = 'ecole' AND UPPER(TABLE_NAME) = 'EMPRUNT'")->fetchColumn(); /* Cible la table des emprunts de la base ecole. */
-$ok &= ligne(strtoupper((string) $moteur) == 'INNODB', 'moteur de la table EMPRUNT : ' . $moteur); /* Vérifie la prise en charge des transactions par InnoDB. */
+                       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'emprunt'")->fetchColumn(); /* Cible la table des emprunts de la base active. */
+$ok &= ligne(strtoupper((string) $moteur) == 'INNODB', 'moteur de la table emprunt : ' . $moteur); /* Vérifie la prise en charge des transactions par InnoDB. */
 
-$ok &= ligne(file_exists(__DIR__ . '/eleve/image1.png') && file_exists(__DIR__ . '/livre/liv1.png'), /* Teste les chemins des images de référence. */
+$ok &= ligne(file_exists(__DIR__ . '/eleve/SANS_IMAGE.png') && file_exists(__DIR__ . '/livre/SANS_IMAGE.png'), /* Teste les chemins des images de référence. */
              'images des élèves et des livres présentes'); /* Décrit le résultat du test des images. */
 ?>
 </ul>

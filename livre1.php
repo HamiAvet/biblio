@@ -1,9 +1,9 @@
 <?php
-/* EMPRUNT - étape 2 : liste les livres disponibles (CdETAT = 1 dans la table ETAT) */
-$SQL =  /* Sélectionne les livres dont l’état autorise un prêt. */ "SELECT LIVRE.IdLIVRE, LIVRE.TitreLivre, LIVRE.ImageLivre
-        FROM LIVRE
-        WHERE LIVRE.CdETAT = 1
-        ORDER BY LIVRE.TitreLivre"; /* Classe les exemplaires par titre. */
+/* EMPRUNT - étape 2 : liste les livres disponibles (CdETAT = 1 dans la table etat) */
+$SQL =  /* Sélectionne les livres dont l’état autorise un prêt. */ "SELECT livre.IdLIVRE, livre.TitreLivre, livre.ImageLivre
+        FROM livre
+        WHERE livre.CdETAT = 1
+        ORDER BY livre.TitreLivre"; /* Classe les exemplaires par titre. */
 $Req = $bdd->query($SQL); /* Lance la lecture du catalogue disponible. */
 
 /* Création d'un tableau contenant, pour chaque livre, le lien vers l'enregistrement de l'emprunt */

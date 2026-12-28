@@ -8,7 +8,7 @@ try { /* Intercepte les échecs de restitution. */
 
     /* Met à jour la table des emprunts : le livre est rendu aujourd'hui
      * (seulement si l'emprunt est encore en cours) */
-    $Req = $bdd->prepare( /* Prépare l’écriture de la date de retour. */ "UPDATE EMPRUNT SET DateRetour = ?
+    $Req = $bdd->prepare( /* Prépare l’écriture de la date de retour. */ "UPDATE emprunt SET DateRetour = ?
                           WHERE IdELEVE = ? AND IdLIVRE = ? AND DateRetour IS NULL"); /* Ne cible que le prêt encore ouvert pour cette paire élève et livre. */
     $Req->execute([$aujourdhui, $el, $li]); /* Enregistre la restitution à la date du jour. */
 
@@ -20,7 +20,7 @@ try { /* Intercepte les échecs de restitution. */
     } /* Termine la vérification du prêt. */
 
     /* Met à jour la table des livres pour dire que le livre est de nouveau disponible (CdETAT = 1) */
-    $Req = $bdd->prepare("UPDATE LIVRE SET CdETAT = 1 WHERE IdLIVRE = ?"); /* Rend l’exemplaire disponible pour un autre élève. */
+    $Req = $bdd->prepare("UPDATE livre SET CdETAT = 1 WHERE IdLIVRE = ?"); /* Rend l’exemplaire disponible pour un autre élève. */
     $Req->execute([$li]); /* Applique le changement au livre rendu. */
 
     $bdd->commit(); /* Valide ensemble les deux écritures. */
@@ -32,11 +32,11 @@ try { /* Intercepte les échecs de restitution. */
 } /* Termine le traitement du retour. */
 
 /* Récupère l'élève et le livre pour les afficher */
-$Req = $bdd->prepare("SELECT NomEleve, PrenomEleve, ImageEleve FROM ELEVE WHERE IdELEVE = ?"); /* Recherche l’identité et le portrait de l’emprunteur. */
+$Req = $bdd->prepare("SELECT NomEleve, PrenomEleve, ImageEleve FROM eleve WHERE IdELEVE = ?"); /* Recherche l’identité et le portrait de l’emprunteur. */
 $Req->execute([$el]); /* Transmet le numéro de l’élève. */
 $val_el = $Req->fetch(); /* Conserve la fiche de l’élève pour la confirmation. */
 
-$Req = $bdd->prepare("SELECT TitreLivre, ImageLivre FROM LIVRE WHERE IdLIVRE = ?"); /* Recherche le titre et la couverture de l’exemplaire. */
+$Req = $bdd->prepare("SELECT TitreLivre, ImageLivre FROM livre WHERE IdLIVRE = ?"); /* Recherche le titre et la couverture de l’exemplaire. */
 $Req->execute([$li]); /* Transmet le numéro du livre à la requête. */
 $val_li = $Req->fetch(); /* Conserve les informations du livre. */
 

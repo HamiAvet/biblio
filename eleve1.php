@@ -4,16 +4,16 @@
  * Un élève peut avoir jusqu'à MAX_EMPRUNTS livres en même temps (2, voir fonction.php).
  *
  * LEFT JOIN : on garde aussi les élèves qui n'ont aucun emprunt en cours.
- * COUNT(EMPRUNT.IdLIVRE) compte ses livres en cours (0 s'il n'en a pas).
+ * COUNT(emprunt.IdLIVRE) compte ses livres en cours (0 s'il n'en a pas).
  * HAVING filtre APRÈS le regroupement (WHERE ne peut pas utiliser COUNT). */
-$SQL =  /* Compte les prêts actifs de chaque élève, y compris ceux à zéro. */ "SELECT ELEVE.IdELEVE, ELEVE.NomEleve, ELEVE.PrenomEleve, ELEVE.ImageEleve,
-               COUNT(EMPRUNT.IdLIVRE) AS NbEnCours
-        FROM ELEVE
-             LEFT JOIN EMPRUNT ON EMPRUNT.IdELEVE = ELEVE.IdELEVE
-                              AND EMPRUNT.DateRetour IS NULL
-        GROUP BY ELEVE.IdELEVE, ELEVE.NomEleve, ELEVE.PrenomEleve, ELEVE.ImageEleve
-        HAVING COUNT(EMPRUNT.IdLIVRE) < " . MAX_EMPRUNTS .  /* Écarte les élèves ayant atteint le plafond de prêts. */ "
-        ORDER BY ELEVE.PrenomEleve, ELEVE.NomEleve"; /* Classe les élèves par prénom puis par nom. */
+$SQL =  /* Compte les prêts actifs de chaque élève, y compris ceux à zéro. */ "SELECT eleve.IdELEVE, eleve.NomEleve, eleve.PrenomEleve, eleve.ImageEleve,
+               COUNT(emprunt.IdLIVRE) AS NbEnCours
+        FROM eleve
+             LEFT JOIN emprunt ON emprunt.IdELEVE = eleve.IdELEVE
+                              AND emprunt.DateRetour IS NULL
+        GROUP BY eleve.IdELEVE, eleve.NomEleve, eleve.PrenomEleve, eleve.ImageEleve
+        HAVING COUNT(emprunt.IdLIVRE) < " . MAX_EMPRUNTS .  /* Écarte les élèves ayant atteint le plafond de prêts. */ "
+        ORDER BY eleve.PrenomEleve, eleve.NomEleve"; /* Classe les élèves par prénom puis par nom. */
 /* MAX_EMPRUNTS est une constante écrite dans le code (pas une saisie) : on peut la coller dans le SQL */
 $Req = $bdd->query($SQL); /* Exécute la sélection des emprunteurs autorisés. */
 

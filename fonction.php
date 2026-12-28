@@ -86,7 +86,7 @@ function h($texte) /* Protège les textes insérés dans le HTML. */
 }*/
 function chemin_image($dossier, $nom) /* Détermine le fichier à afficher. */
 { /* Commence la recherche de l’image. */
-    $chemin = $dossier . '/' . strtolower((string) $nom); /* Assemble le dossier et le nom de fichier en minuscules. */
+    $chemin = $dossier . '/' . (string) $nom; /* Conserve les majuscules du nom enregistré pour retrouver le fichier sur le serveur. */
     if (empty($nom) || !file_exists(__DIR__ . '/' . $chemin)) { /* Détecte un nom vide ou un fichier introuvable. */
         $chemin = $dossier . '/SANS_IMAGE.png'; /* Utilise l’image de remplacement du dossier. */
     } /* Termine le choix de l’image. */

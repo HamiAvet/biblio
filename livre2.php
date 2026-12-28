@@ -1,11 +1,11 @@
 <?php
 /* RETOUR - étape 2 : liste les livres que l'élève $el n'a pas encore rendus */
-$SQL =  /* Sélectionne les prêts non rendus de l’élève. */ "SELECT LIVRE.IdLIVRE, LIVRE.TitreLivre, LIVRE.ImageLivre, EMPRUNT.DatePrevue
-        FROM LIVRE
-        INNER JOIN EMPRUNT ON LIVRE.IdLIVRE = EMPRUNT.IdLIVRE
-        WHERE EMPRUNT.IdELEVE = ?
-          AND EMPRUNT.DateRetour IS NULL
-        ORDER BY EMPRUNT.DatePrevue, LIVRE.TitreLivre"; /* Classe par échéance puis par titre. */
+$SQL =  /* Sélectionne les prêts non rendus de l’élève. */ "SELECT livre.IdLIVRE, livre.TitreLivre, livre.ImageLivre, emprunt.DatePrevue
+        FROM livre
+        INNER JOIN emprunt ON livre.IdLIVRE = emprunt.IdLIVRE
+        WHERE emprunt.IdELEVE = ?
+          AND emprunt.DateRetour IS NULL
+        ORDER BY emprunt.DatePrevue, livre.TitreLivre"; /* Classe par échéance puis par titre. */
 /* Requête préparée : la valeur de $el remplace le ? au moment de l'exécution */
 $Req = $bdd->prepare($SQL); /* Prépare la requête avec un paramètre pour l’élève. */
 $Req->execute([$el]); /* Fournit l’identifiant du lecteur. */

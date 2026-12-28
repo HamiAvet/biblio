@@ -1,16 +1,40 @@
 <?php
 /*
- * Connexion à la base de données MySQL "ecole" (WampServer).
+ * Connexion à MySQL en local ou sur un hébergement avec config/.env.
  *
  * Les anciennes fonctions mysql_connect(), mysql_query()... ont été supprimées
  * en PHP 7 : on utilise maintenant PDO (PHP Data Objects).
  * La variable $bdd est ensuite utilisée par toutes les pages du site.
  */
-$serveur     = getenv('DB_HOST') ?: 'localhost'; /* Lit l’hôte MySQL ou utilise le serveur local. */
-$port        = getenv('DB_PORT') ?: 3306; /* Prend le port configuré ou le port MySQL usuel. */        // WampServer : 3306 = MySQL, 3307 = MariaDB
-$base        = getenv('DB_NAME') ?: 'ecole'; /* Choisit la base indiquée, ecole par défaut. */
-$utilisateur = getenv('DB_USER') ?: 'root'; /* Récupère le compte MySQL, root par défaut. */
-$motdepasse  = getenv('DB_PASSWORD') ?: ''; /* Lit le mot de passe sans l’inscrire dans le code. */          // Mot de passe vide par défaut sous WampServer
+
+$fichierEnv = __DIR__ . '/config/.env'; /* Construit le chemin du fichier .env à partir du dossier de ce script. */
+
+$local = PHP_SAPI === 'cli' || in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true); /* Reconnaît la console et les requêtes locales. */
+$variables = []; /* Prévoit les valeurs de WampServer en local uniquement. */
+
+if (file_exists($fichierEnv) || !$local) { /* Exige le fichier de configuration pour les visiteurs distants. */
+    if (!is_file($fichierEnv) || !is_readable($fichierEnv)) { /* Vérifie que PHP peut lire le fichier sur le serveur. */
+        http_response_code(500); /* Signale une erreur de configuration au navigateur. */
+        exit('Configuration MySQL absente ou illisible.'); /* Empêche une connexion avec les paramètres locaux. */
+    } /* Termine le contrôle du fichier. */
+    $variables = @parse_ini_file($fichierEnv, false, INI_SCANNER_RAW); /* Lit les valeurs sans afficher les avertissements du parseur au visiteur. */
+    if ($variables === false) { /* Détecte une syntaxe incorrecte. */
+        http_response_code(500); /* Signale l’erreur au navigateur. */
+        exit('Format de configuration MySQL incorrect.'); /* Interrompt le traitement avant la connexion. */
+    } /* Termine la vérification du format. */
+    foreach (['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'] as $cle) { /* Le port MySQL reste facultatif. */
+        if (!is_string($variables[$cle] ?? null) || (trim($variables[$cle]) === '' && !($local && $cle === 'DB_PASSWORD'))) { /* Accepte un mot de passe vide uniquement en local. */
+            http_response_code(500); /* Signale que la configuration est incomplète. */
+            exit('Configuration MySQL incomplète. Vérifiez ' . $cle . '.'); /* Indique la clé à corriger sans afficher sa valeur. */
+        } /* Termine le contrôle du paramètre. */
+    } /* Termine la vérification des clés obligatoires. */
+} /* La configuration est prête pour la connexion. */
+
+$serveur     = $variables['DB_HOST'] ?? 'localhost'; /* Lit l’hôte MySQL ou utilise le serveur local. */
+$port        = $variables['DB_PORT'] ?? 3306; /* Prend le port configuré ou le port MySQL usuel. */        // WampServer : 3306 = MySQL, 3307 = MariaDB
+$base        = $variables['DB_NAME'] ?? 'ecole'; /* Choisit la base indiquée, ecole par défaut. */
+$utilisateur = $variables['DB_USER'] ?? 'root'; /* Récupère le compte MySQL, root par défaut. */
+$motdepasse  = $variables['DB_PASSWORD'] ?? ''; /* Lit le mot de passe sans l’inscrire dans le code. */          // Mot de passe vide par défaut sous WampServer
 
 // Les dates (emprunt, retour, bandeau) sont calculées à l'heure française
 date_default_timezone_set('Europe/Paris'); /* Aligne les dates de prêt sur l’heure de Paris. */
@@ -28,9 +52,10 @@ try { /* Isole une éventuelle erreur de connexion. */
         ] /* Termine les options PDO. */
     ); /* Termine l’ouverture de la connexion. */
 } catch (PDOException $e) { /* Traite l’échec de la connexion MySQL. */
-    die('<p class="message erreur">Erreur de connexion à la base de données "' . $base . '" (port ' . $port . ') : ' /* Arrête la page en précisant la base et le port. */
-        . htmlspecialchars($e->getMessage()) . '<br>Vérifie que WampServer est vert, que la base "ecole" existe ' /* Affiche le diagnostic en échappant le texte reçu. */
-        . 'et que le port correspond au SGBD où tu as importé Ecole.sql (MySQL = 3306, MariaDB = 3307).</p>'); /* Rappelle comment vérifier le port du serveur. */
+    http_response_code(500); /* Signale l’échec de la connexion. */
+    $codeMysql = (int) ($e->errorInfo[1] ?? 0); /* Récupère le numéro d’erreur du serveur MySQL. */
+    error_log('Connexion MySQL impossible, code ' . $codeMysql); /* Journalise le code sans les identifiants. */
+    exit('Connexion à la base de données impossible (code ' . $codeMysql . ').'); /* Masque les détails de la connexion. */
 } /* Termine la gestion de la connexion. */
 
 /* Si une requête SQL échoue plus tard (table absente, clé étrangère...),
